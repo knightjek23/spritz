@@ -31,6 +31,10 @@ export interface FcmPayload {
   path: string;
   /** push_sends.id, echoed back by the app so the open can be recorded. */
   sendId: string;
+  /** push_sends.campaign, echoed back for the push_opened analytics event. */
+  campaign?: string;
+  /** Android channel (lib/push-prefs.ts). Defaults to the follow-ups channel. */
+  channelId?: string;
 }
 
 /** Same shape as ApnsResult. `status` is the FCM HTTP status. */
@@ -154,11 +158,15 @@ export async function sendFcm(deviceToken: string, payload: FcmPayload): Promise
       notification: { title: payload.title, body: payload.body },
       // Custom keys. The bridge reads these on tap (same names as the
       // APNs payload's top-level keys).
-      data: { path: payload.path, sendId: payload.sendId },
+      data: {
+        path: payload.path,
+        sendId: payload.sendId,
+        ...(payload.campaign ? { campaign: payload.campaign } : {}),
+      },
       android: {
         priority: "HIGH",
         notification: {
-          channel_id: ANDROID_CHANNEL_ID,
+          channel_id: payload.channelId ?? ANDROID_CHANNEL_ID,
           // Monochrome status-bar glyph and accent. Declared in the
           // manifest as defaults too; explicit here so a future manifest
           // edit cannot silently drop them.

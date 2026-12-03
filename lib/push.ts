@@ -15,6 +15,7 @@
 // flag below is what keeps D21 (consent at the primer) true there.
 
 import { isNativeApp, nativePlatform } from "./native";
+import { PUSH_CATEGORIES, PUSH_PREF_DEFAULTS, type PushPrefKey, type PushPrefs } from "./push-prefs";
 
 export type PushPermission = "prompt" | "granted" | "denied" | "unavailable";
 
@@ -108,19 +109,23 @@ export const ANDROID_CHANNEL_ID = "spritz_followups";
 
 /**
  * Android 8+ files every notification under a channel and the person
- * manages them per channel in Settings. Without one of our own the
- * follow-up lands in "Miscellaneous". Idempotent; no-op off Android.
+ * manages them per channel in Settings. One channel per category in
+ * lib/push-prefs.ts (D40), so Android's own switches match the Account
+ * rows. Re-creating a channel only updates its name and description, so
+ * this is idempotent and runs on every launch. No-op off Android.
  */
 export async function ensureAndroidChannel(): Promise<void> {
   if (nativePlatform() !== "android") return;
   const { PushNotifications } = await import("@capacitor/push-notifications");
-  await PushNotifications.createChannel({
-    id: ANDROID_CHANNEL_ID,
-    name: "Scan follow-ups",
-    description: "One notification the day after a scan, with how it wears.",
-    importance: 4,
-    visibility: 1,
-  });
+  for (const c of PUSH_CATEGORIES) {
+    await PushNotifications.createChannel({
+      id: c.channelId,
+      name: c.label,
+      description: c.description,
+      importance: 4,
+      visibility: 1,
+    });
+  }
 }
 
 /** Storage key for how many times the primer was dismissed with Not now. */
@@ -201,6 +206,77 @@ export function primerDismissCount(): number {
 export function recordPrimerDismiss(): void {
   try {
     localStorage.setItem(PRIMER_DISMISS_KEY, String(primerDismissCount() + 1));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+// ---------------------------------------------------------------- D40
+
+const HEARTBEAT_KEY = "spritz:push:heartbeat-at";
+const HEARTBEAT_EVERY_MS = 30 * 60 * 1000;
+
+/**
+ * Tell the server the app is open and which time zone it's in. Throttled
+ * to once every 30 minutes per device. The hourly job sends at local
+ * times and reads "last active" from this. Native only; silent on failure.
+ */
+export async function sendHeartbeat(): Promise<void> {
+  if (!isNativeApp()) return;
+  try {
+    const last = Number(localStorage.getItem(HEARTBEAT_KEY) ?? "0") || 0;
+    if (Date.now() - last < HEARTBEAT_EVERY_MS) return;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const res = await fetch("/api/push/heartbeat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ tz }),
+    });
+    // Signed out = 401: try again next time rather than waiting 30 minutes.
+    if (res.ok) localStorage.setItem(HEARTBEAT_KEY, String(Date.now()));
+  } catch {
+    /* offline or storage unavailable */
+  }
+}
+
+/** Per-category switches. Defaults if the request fails. */
+export async function getPushPrefs(): Promise<PushPrefs> {
+  try {
+    const res = await fetch("/api/push/prefs", { cache: "no-store" });
+    if (!res.ok) return { ...PUSH_PREF_DEFAULTS };
+    const data = (await res.json()) as { prefs?: PushPrefs };
+    return data.prefs ?? { ...PUSH_PREF_DEFAULTS };
+  } catch {
+    return { ...PUSH_PREF_DEFAULTS };
+  }
+}
+
+export async function setPushPref(key: PushPrefKey, on: boolean): Promise<PushPrefs | null> {
+  try {
+    const res = await fetch("/api/push/prefs", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ key, on }),
+    });
+    if (!res.ok) return null;
+    return ((await res.json()) as { prefs: PushPrefs }).prefs;
+  } catch {
+    return null;
+  }
+}
+
+/** Dismiss counters for the D40 offers, one key each. */
+export function offerDismissCount(key: string): number {
+  try {
+    return Number(localStorage.getItem(key) ?? "0") || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function recordOfferDismiss(key: string): void {
+  try {
+    localStorage.setItem(key, String(offerDismissCount(key) + 1));
   } catch {
     /* storage unavailable */
   }

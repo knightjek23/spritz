@@ -32,7 +32,9 @@ import {
   resolvePushSupport,
   reportPushOpened,
   saveTokenToServer,
+  sendHeartbeat,
 } from "@/lib/push";
+import { track } from "@/lib/analytics";
 import { configurePurchases, logOutPurchases } from "@/lib/native/purchases";
 
 // A user whose account is younger than this when they land is treated as
@@ -45,6 +47,28 @@ export function NativeAuthBridge() {
   const { signIn, setActive } = useSignIn();
   const { isLoaded: authLoaded, userId } = useAuth();
   const router = useRouter();
+
+  // Heartbeat (D40): time zone + "last active" for the hourly push job.
+  // On launch once signed in, and every time the app comes back to the
+  // foreground; lib/push.ts throttles it to once every 30 minutes.
+  useEffect(() => {
+    if (!isNativeApp() || !authLoaded || !userId) return;
+    void sendHeartbeat();
+    let handle: { remove: () => Promise<void> } | null = null;
+    let cancelled = false;
+    (async () => {
+      const { App } = await import("@capacitor/app");
+      const h = await App.addListener("appStateChange", ({ isActive }) => {
+        if (isActive) void sendHeartbeat();
+      });
+      if (cancelled) void h.remove();
+      else handle = h;
+    })();
+    return () => {
+      cancelled = true;
+      void handle?.remove();
+    };
+  }, [authLoaded, userId]);
 
   // RevenueCat identity follows the Clerk session (slice 7): configure the
   // SDK with the Clerk user id so store events map to users.clerk_user_id,
@@ -128,8 +152,17 @@ export function NativeAuthBridge() {
       );
       handles.push(
         await PushNotifications.addListener("pushNotificationActionPerformed", (action) => {
-          const data = (action.notification.data ?? {}) as { path?: unknown; sendId?: unknown };
+          const data = (action.notification.data ?? {}) as {
+            path?: unknown;
+            sendId?: unknown;
+            campaign?: unknown;
+          };
           if (typeof data.sendId === "string") reportPushOpened(data.sendId);
+          // D40: which campaign brought them back. Sends from before the
+          // campaign key existed report "unknown".
+          track("push_opened", {
+            campaign: typeof data.campaign === "string" ? data.campaign : "unknown",
+          });
           if (typeof data.path === "string" && data.path.startsWith("/")) {
             router.push(data.path);
           }

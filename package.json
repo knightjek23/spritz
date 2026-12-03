@@ -23,6 +23,8 @@
     "diag:infra": "tsx scripts/diag-storage-tables.ts",
     "test:discovery": "tsx scripts/test-discovery.ts",
     "test:paywall": "tsx scripts/test-paywall-triggers.ts",
+    "test:push-schedule": "tsx scripts/test-push-schedule.ts",
+    "test:push-campaigns": "tsx scripts/test-push-campaigns.ts",
     "research:match": "tsx scripts/research-match.ts",
     "audit:discovery": "tsx scripts/audit-discovery-coverage.ts"
   },

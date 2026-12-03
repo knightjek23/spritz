@@ -14,6 +14,9 @@ import { wearHistory, mostWorn } from "@/lib/wear-log";
 import { BottleImage } from "@/components/bottle-image";
 import { WearHistoryList } from "@/components/wear-history-list";
 import { WearInsights } from "@/components/wear-insights";
+import { WeekRecap, type RecapPick } from "@/components/week-recap";
+import { getRecommendations } from "@/lib/recommendations";
+import { addDays, localClock } from "@/lib/push-schedule";
 import { ProLocked } from "@/components/pro-locked";
 import { ProGateTracker } from "@/components/pro-gate-tracker";
 import { costPerWear, mostComplimented, neglected, ownedForInsights, seasonalPatterns } from "@/lib/wear-insights";
@@ -25,13 +28,17 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function WearHistoryPage() {
+export default async function WearHistoryPage({
+  searchParams,
+}: {
+  searchParams?: { recap?: string };
+}) {
   const { userId } = auth();
   if (!userId) redirect("/sign-in");
 
   const { data: appUser } = await createAdminClient()
     .from("users")
-    .select("id, plan")
+    .select("id, plan, timezone")
     .eq("clerk_user_id", userId)
     .maybeSingle();
 
@@ -44,6 +51,16 @@ export default async function WearHistoryPage() {
   const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const top = mostWorn(entries, since);
   const dayCount = new Set(entries.map((e) => e.wornOn)).size;
+
+  // D40: the Sunday recap notification lands here with ?recap=week.
+  const showRecap = searchParams?.recap === "week" && entries.length > 0;
+  const localToday = localClock(new Date(), appUser?.timezone ?? null).day;
+  let recapPick: RecapPick | null = null;
+  if (showRecap) {
+    const recs = await getRecommendations(userId).catch(() => null);
+    const f = recs?.similar[0]?.fragrance;
+    if (f) recapPick = { id: f.id, name: f.name, house: f.house, bottle_image_url: f.bottle_image_url ?? null };
+  }
 
   return (
     <article className="mx-auto max-w-md px-6 pt-4 pb-10">
@@ -78,6 +95,10 @@ export default async function WearHistoryPage() {
         </section>
       ) : (
         <>
+          {showRecap && (
+            <WeekRecap entries={entries} fromDay={addDays(localToday, -6)} toDay={localToday} pick={recapPick} />
+          )}
+
           {top.length > 0 && (
             <section className="mb-6">
               <h2 className="font-display text-2xl mb-1">Most worn</h2>

@@ -421,3 +421,23 @@ The first purge run failed to seed a photo. `listBuckets()` returned only `bottl
 - **Checked:** `tsc --noEmit` clean, `check:server-onclick` clean. Not checked: on a device, and that a response shows up in PostHog's survey view.
 - **Josh:** launch the survey in PostHog so its responses view counts answers.
 - **Next:** slice 4, the saved PostHog insight for reading the A/B test.
+
+## Push campaigns: check-in, day-1 match, weekly recap, win-back (2026-12-03, D40)
+
+- **Built:**
+  - Hourly job: `lib/push-campaigns.ts` and `GET /api/cron/push-hourly`, called by `.github/workflows/push-hourly.yml`. Supports `?dry=1`, `?user=`, and `?at=` (`at` in dry runs only).
+  - Sending pieces: shared sender `lib/push-deliver.ts`, local-time helpers `lib/push-schedule.ts`, categories and channels `lib/push-prefs.ts`.
+  - App plumbing: heartbeat (`/api/push/heartbeat`, on launch and resume, 30-minute throttle) and prefs API (`/api/push/prefs`).
+  - Account page: four switches under the master switch.
+  - Offers: check-in offer under "You're wearing X", and the shelf-add sheet (only after the acquisition question, never stacked).
+  - Recap: "This week" block on `/account/history?recap=week`.
+  - Analytics: `push_opened {campaign}` and `push_offer_answered {offer, answer}`.
+  - Android: four channels.
+  - Existing campaigns: scan follow-up and trial reminders respect their switches and send through their channels. The scan follow-up's 24-hour cap now ignores the check-in and trial pushes.
+- **Checked:** `tsc --noEmit` clean, `next build` clean, `npm run test:push-schedule` (13), `npm run test:push-campaigns` (18 dry-run cases against an in-memory Supabase).
+- **Not checked:** a real send through the new route; Android channels on a device; the shelf-add sheet and check-in offer on a device.
+- **Josh:**
+  1. `npx supabase db push` (0048)
+  2. Repo secrets `CRON_SECRET` (same value as Vercel) and `SITE_URL`
+  3. Push to `main`
+  4. Run the workflow once by hand with a dry run first, see the hand-off steps.

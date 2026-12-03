@@ -1,0 +1,42 @@
+name: Push campaigns (hourly)
+
+# Calls /api/cron/push-hourly once an hour (D40). The campaigns send at
+# local times (8am check-in, 6pm day-1 match and Sunday recap, noon
+# win-back), so the job has to look every hour. Vercel crons more often
+# than daily need the Pro plan; GitHub's scheduler is free.
+#
+# :07, not :00, because the top of the hour is GitHub's most congested
+# slot and runs there get delayed or dropped. A late or missed run costs
+# nothing: every campaign is a 3-hour window and the route is idempotent.
+#
+# Repo secrets (Settings > Secrets and variables > Actions):
+#   CRON_SECRET  same value as the Vercel env var
+#   SITE_URL     https://spritzofficial.app (no trailing slash)
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: push-hourly
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run hourly campaigns
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CRON_SECRET}" ] || [ -z "${SITE_URL}" ]; then
+            echo "CRON_SECRET or SITE_URL secret is missing"; exit 1
+          fi
+          code=$(curl -sS -o body.json -w '%{http_code}' --max-time 90 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${SITE_URL}/api/cron/push-hourly")
+          cat body.json; echo
+          test "$code" = "200"

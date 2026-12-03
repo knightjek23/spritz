@@ -39,6 +39,8 @@ export interface ApnsPayload {
   path: string;
   /** push_sends.id, echoed back by the app so the open can be recorded. */
   sendId: string;
+  /** push_sends.campaign, echoed back for the push_opened analytics event. */
+  campaign?: string;
 }
 
 export interface ApnsResult {
@@ -108,6 +110,7 @@ export async function sendApns(deviceToken: string, payload: ApnsPayload): Promi
     // Custom keys ride outside `aps`. The bridge reads these on tap.
     path: payload.path,
     sendId: payload.sendId,
+    ...(payload.campaign ? { campaign: payload.campaign } : {}),
   });
 
   return new Promise<ApnsResult>((resolve, reject) => {

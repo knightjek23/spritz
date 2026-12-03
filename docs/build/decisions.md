@@ -444,3 +444,27 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
 - **Test design:** the arm is drawn in the browser and stored in localStorage (`spritz:paywall:v1`), not a PostHog feature flag, because the app uses `person_profiles: 'identified_only'` and a flag could switch arms at sign-in. `NEXT_PUBLIC_PAYWALL_TEST`: `on` runs the test, `intro_sheet` or `one_screen` sends everyone to that arm, unset means the intro sheet.
 - **How it is read:** people who started a trial or bought, out of people who saw a paywall, per arm. About 80 people per arm in a month, so it is directional: unless one arm has at least double the other on 10 or more total, it is a tie and the one-screen paywall stays (fewer steps).
 - **Known limit:** a Black Friday offer inside the test window must appear in both arms.
+
+## D40 — Four push campaigns on an hourly local-time job
+
+- **Date:** 2026-12-03
+- **Slice:** post-launch (web only, no native build)
+- **Tier:** 1
+- **Context:** Nov 2 to Dec 1: 72% of app users active on only one day, median session 24 seconds, next-day return about 28 to 30% (the app median). Research report "Spritz first day retention". The wear log (0036) was the habit loop with nothing pointing back at it.
+- **Choice:**
+  - **Campaigns:**
+    - `checkin`: 8am local, opt-in, only on unlogged days, backs off to Mon/Wed/Fri after 4 ignored
+    - `day1_match`: the day after signup, 6pm local, once ever
+    - `weekly_recap`: Sunday 6pm local, 2+ logged days
+    - `winback`: inactive 7+ days, noon local, 2 per lapse, 6+ days apart
+  - **Cap:** one capped push a day. Trial reminders and the check-in are exempt both ways.
+  - **Settings:** four Account switches in `users.push_prefs`, mirrored as Android channels.
+  - **Scheduling:** hourly via GitHub Actions.
+  - **Not built:** price-drop alerts. `fragrance_prices` holds estimates, not live prices.
+- **Decided by:** Josh (approved the design in chat 2026-12-03)
+- **Why each part:**
+  - **GitHub Actions:** an hourly Vercel cron needs the Pro plan and fails the deploy on Hobby. `pg_cron` would need the cron secret stored in the database.
+  - **Windows:** every campaign is a 3-hour local window plus a `push_sends` check, so delayed, dropped or doubled runs are harmless.
+  - **Check-in opt-in, exempt from the cap:** it's a daily reminder, so it's off unless the person asks for it. Once they have, it shouldn't crowd out a pick.
+  - **Streak copy:** follows the no-grace streak (07a3570). A day missed is a reset, and the copy only mentions a streak that is still alive.
+- **Spec:** `docs/superpowers/specs/2026-12-03-push-campaigns-design.md`. Migration `0048_push_campaigns.sql`.

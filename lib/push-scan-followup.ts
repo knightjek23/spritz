@@ -19,6 +19,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendApns } from "@/lib/apns";
 import { sendFcm } from "@/lib/fcm";
+import { CAP_EXEMPT_CAMPAIGNS, allows, channelFor } from "@/lib/push-prefs";
 
 export const CAMPAIGN = "scan_followup";
 
@@ -101,16 +102,29 @@ export async function runScanFollowup(opts: FollowupRunOptions = {}): Promise<Fo
 
   const userIds = [...byUser.keys()];
 
-  // 2. Cap: anyone sent to in the last 24 hours is out.
+  // 2. Cap: anyone sent a capped push in the last 24 hours is out. The
+  //    morning check-in and trial reminders don't count (D40), so a
+  //    check-in at 8am never blocks the follow-up at 10.
   if (!opts.now) {
     const { data: recent } = await supabase
       .from("push_sends")
-      .select("user_id")
+      .select("user_id, campaign")
       .in("user_id", userIds)
       .gte("sent_at", new Date(nowMs - 24 * 3600 * 1000).toISOString());
     for (const r of recent ?? []) {
+      if (CAP_EXEMPT_CAMPAIGNS.includes(r.campaign)) continue;
       if (byUser.delete(r.user_id)) result.skippedCapped++;
     }
+  }
+  if (byUser.size === 0) return result;
+
+  // 2b. "Picks for you" switched off in Account (D40).
+  const { data: prefRows } = await supabase
+    .from("users")
+    .select("id, push_prefs")
+    .in("id", [...byUser.keys()]);
+  for (const u of prefRows ?? []) {
+    if (!allows(u.push_prefs, CAMPAIGN)) byUser.delete(u.id);
   }
   if (byUser.size === 0) return result;
 
@@ -183,6 +197,8 @@ export async function runScanFollowup(opts: FollowupRunOptions = {}): Promise<Fo
           body: "Here's how it wears, and what to compare it to.",
           path: `/fragrance/${frag.id}`,
           sendId: sendRow.id,
+          campaign: CAMPAIGN,
+          channelId: channelFor(CAMPAIGN),
         });
 
         await supabase

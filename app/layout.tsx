@@ -12,6 +12,7 @@ import { LiquidGlassDefs } from "@/components/liquid-glass/LiquidGlass";
 import { PageTransition } from "@/components/page-transition";
 import { ProIntroSheet } from "@/components/pro-intro-sheet";
 import { AcquisitionPrompt } from "@/components/acquisition-prompt";
+import { PushShelfPrompt } from "@/components/push-shelf-prompt";
 import { NativeAuthBridge } from "@/components/native-auth-bridge";
 import { NativeReturnGuard } from "@/components/native-return-guard";
 import { NativeTouchLinks } from "@/components/native-touch-links";
@@ -166,6 +167,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* "How did you hear about Spritz?" after a first shelf add, for
               anyone who skipped /welcome. Asked once per person. */}
           <AcquisitionPrompt />
+          {/* In the app only: "Want picks based on your shelf?" after a later
+              shelf add, once the question above is out of the way (D40). */}
+          <PushShelfPrompt />
           {/* data-site-chrome: hidden on landing pages (see globals.css).
               display: contents keeps the nav's sticky positioning intact. */}
           <div data-site-chrome className="contents">

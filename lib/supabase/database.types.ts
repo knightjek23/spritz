@@ -141,6 +141,10 @@ export type Database = {
           // Free Pro trial (migration 0037). trial_ends_at is null unless trialing.
           trial_ends_at: string | null;
           trial_used_at: string | null;
+          // Push campaigns (migration 0048). IANA zone from the app's heartbeat.
+          timezone: string | null;
+          last_active_at: string | null;
+          push_prefs: Record<string, boolean>;
           created_at: string;
           updated_at: string;
         };
@@ -154,6 +158,9 @@ export type Database = {
           pro_source?: "stripe" | "apple" | "play" | null;
           trial_ends_at?: string | null;
           trial_used_at?: string | null;
+          timezone?: string | null;
+          last_active_at?: string | null;
+          push_prefs?: Record<string, boolean>;
         };
         Update: Partial<Database["public"]["Tables"]["users"]["Insert"]>;
         Relationships: [];

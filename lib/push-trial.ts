@@ -22,6 +22,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendApns } from "@/lib/apns";
 import { sendFcm } from "@/lib/fcm";
 import { trialPush, type TrialPushDay } from "@/lib/trial";
+import { allows, channelFor } from "@/lib/push-prefs";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -64,7 +65,7 @@ export async function runTrialReminders(opts: { onlyUserId?: string } = {}): Pro
   // 1. Everyone currently in a trial.
   let q = supabase
     .from("users")
-    .select("id, trial_ends_at, trial_used_at")
+    .select("id, trial_ends_at, trial_used_at, push_prefs")
     .not("trial_ends_at", "is", null)
     .gt("trial_ends_at", new Date(nowMs).toISOString())
     .limit(5000);
@@ -75,6 +76,8 @@ export async function runTrialReminders(opts: { onlyUserId?: string } = {}): Pro
   const plan = new Map<string, { step: TrialPushDay; endsAt: string; endsAtMs: number }>();
   for (const u of users ?? []) {
     if (!u.trial_ends_at) continue;
+    // "Trial and account" switched off in Account (D40).
+    if (!allows(u.push_prefs, "trial_day5")) continue;
     const endsAtMs = Date.parse(u.trial_ends_at);
     const startedAtMs = u.trial_used_at ? Date.parse(u.trial_used_at) : null;
     const step = stepFor(endsAtMs, nowMs, startedAtMs);
@@ -145,6 +148,8 @@ export async function runTrialReminders(opts: { onlyUserId?: string } = {}): Pro
           body: copy.body,
           path: copy.url,
           sendId: sendRow.id,
+          campaign: step,
+          channelId: channelFor(step),
         });
         await supabase
           .from("push_sends")

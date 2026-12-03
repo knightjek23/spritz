@@ -26,7 +26,11 @@ export type AnalyticsEvent =
   | "store_button_clicked"
   // A Buy tap on a retailer link (lib/buy-tap.ts). Not the Pro checkout,
   // which is purchase_started.
-  | "buy_clicked";
+  | "buy_clicked"
+  // A notification tap opened the app (D40). Props: { campaign }.
+  | "push_opened"
+  // The check-in / shelf-add notification offers (D40). Props: { offer, answer }.
+  | "push_offer_answered";
 
 export function track(event: AnalyticsEvent, props: Record<string, unknown> = {}) {
   ph()?.capture(event, props);

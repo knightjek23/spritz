@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BottleImage } from "@/components/bottle-image";
 import { StreakToast } from "@/components/streak-toast";
+import { CheckinOffer } from "@/components/checkin-offer";
 import { streakEndingOn } from "@/lib/streak";
 import type { OwnedBottle, WearEntry } from "@/lib/wear-log";
 
@@ -237,6 +238,9 @@ export function WearingToday({
           Add another
         </button>
       )}
+
+      {/* D40: offer the 8am check-in right after a log. Self-hides. */}
+      {entries.length > 0 && !picking && <CheckinOffer />}
 
       {showPicker && (
         <div className="-mx-6 px-6 scroll-pl-6 overflow-x-auto snap-x snap-mandatory slim-scrollbar">
