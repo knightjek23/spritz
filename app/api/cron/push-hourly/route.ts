@@ -5,10 +5,13 @@
 // person's local time, so this has to run every hour; the daily route
 // (push-scan-followup) keeps the scan follow-up and trial reminders.
 //
-// Called by .github/workflows/push-hourly.yml at :07 every hour, because a
-// Vercel cron more often than daily needs the Pro plan. Same bearer secret
-// as the daily route; anything else is a 401. Idempotent: a second call in
-// the same hour sends nothing new.
+// Called by Vercel Cron, same as the daily route: vercel.json lists it 24
+// times, once per hour of the day ("7 H * * *"; Vercel allows several
+// entries on one path). Each entry runs once a day, which is what the Hobby
+// plan allows, and together they make an hourly job. Vercel sends
+// CRON_SECRET as the bearer itself; anything else is a 401. On Hobby a
+// run can land anywhere in its hour, which the 3-hour campaign windows
+// absorb. Idempotent: a second call in the same hour sends nothing new.
 //
 // ?user=<app user id> restricts the run to one person, for testing.
 // ?dry=1 reports who would get what and sends nothing.

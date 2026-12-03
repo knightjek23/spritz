@@ -2,7 +2,8 @@
 //
 // Spec: docs/superpowers/specs/2026-12-03-push-campaigns-design.md
 //
-// runHourly() is called by app/api/cron/push-hourly once an hour. Every
+// runHourly() is called by app/api/cron/push-hourly once an hour (24 daily
+// Vercel cron entries in vercel.json). Every
 // campaign is a window in the person's LOCAL time plus an "already sent"
 // check against push_sends, so a late run, a dropped run or a doubled run
 // all come out right. In priority order:

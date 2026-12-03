@@ -14,7 +14,7 @@ Spec: `docs/superpowers/specs/2026-12-03-push-campaigns-design.md`
    - `ensureAndroidChannels()` creates the four channels
    - `push_opened` PostHog event in the tap handler
 5. **Campaigns.** `lib/push-campaigns.ts` holds `runDay1Match`, `runWeeklyRecap`, `runWinback` and `runCheckin`, plus `runHourly()` in priority order.
-6. **Schedule.** `app/api/cron/push-hourly/route.ts` and `.github/workflows/push-hourly.yml`.
+6. **Schedule.** `app/api/cron/push-hourly/route.ts` plus 24 daily entries in `vercel.json`.
 7. **Existing campaigns.**
    - scan follow-up respects `picks` and ignores exempt campaigns in its cap
    - trial respects `account` and uses `spritz_account`
@@ -24,4 +24,4 @@ Spec: `docs/superpowers/specs/2026-12-03-push-campaigns-design.md`
    - shelf-add sheet `components/push-shelf-prompt.tsx`, mounted in `app/layout.tsx`
    - "This week" block on `/account/history?recap=week`
 9. **Verify.** Typecheck, the schedule tests, `next build`.
-10. **Record.** D40 in `docs/build/decisions.md`, then the hand-off to Josh: apply the migration, add the two repo secrets, deploy.
+10. **Record.** D40 in `docs/build/decisions.md`, then the hand-off to Josh: apply the migration, then push (Vercel registers the crons on deploy).

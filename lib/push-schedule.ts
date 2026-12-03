@@ -3,7 +3,7 @@
 // it.
 //
 // Every campaign is a WINDOW, not an instant: "first run at or after 08:00
-// local, until 11:00". GitHub's scheduler delays and sometimes drops runs,
+// local, until 11:00". Vercel Cron on Hobby fires anywhere inside its hour and can miss a run,
 // so a 3-hour window plus the push_sends "already sent" checks means a late
 // or missing run costs nothing and a repeated one sends nothing twice.
 

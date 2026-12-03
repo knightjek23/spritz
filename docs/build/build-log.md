@@ -425,7 +425,7 @@ The first purge run failed to seed a photo. `listBuckets()` returned only `bottl
 ## Push campaigns: check-in, day-1 match, weekly recap, win-back (2026-12-03, D40)
 
 - **Built:**
-  - Hourly job: `lib/push-campaigns.ts` and `GET /api/cron/push-hourly`, called by `.github/workflows/push-hourly.yml`. Supports `?dry=1`, `?user=`, and `?at=` (`at` in dry runs only).
+  - Hourly job: `lib/push-campaigns.ts` and `GET /api/cron/push-hourly`, called by 24 once-a-day Vercel cron entries in `vercel.json`. Supports `?dry=1`, `?user=`, and `?at=` (`at` in dry runs only).
   - Sending pieces: shared sender `lib/push-deliver.ts`, local-time helpers `lib/push-schedule.ts`, categories and channels `lib/push-prefs.ts`.
   - App plumbing: heartbeat (`/api/push/heartbeat`, on launch and resume, 30-minute throttle) and prefs API (`/api/push/prefs`).
   - Account page: four switches under the master switch.
@@ -437,7 +437,6 @@ The first purge run failed to seed a photo. `listBuckets()` returned only `bottl
 - **Checked:** `tsc --noEmit` clean, `next build` clean, `npm run test:push-schedule` (13), `npm run test:push-campaigns` (18 dry-run cases against an in-memory Supabase).
 - **Not checked:** a real send through the new route; Android channels on a device; the shelf-add sheet and check-in offer on a device.
 - **Josh:**
-  1. `npx supabase db push` (0048)
-  2. Repo secrets `CRON_SECRET` (same value as Vercel) and `SITE_URL`
-  3. Push to `main`
-  4. Run the workflow once by hand with a dry run first, see the hand-off steps.
+  1. `npm run db:migrate` (0048), before the push
+  2. Push to `main`; Vercel registers the crons on deploy
+  3. Check Settings > Cron Jobs lists 25 entries.

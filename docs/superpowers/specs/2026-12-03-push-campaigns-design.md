@@ -61,7 +61,7 @@ Not built: wishlist price-drop alerts. `fragrance_prices` holds model estimates,
 - **Priority within one hourly run:** `day1_match`, then `weekly_recap`, then `winback`, then `checkin`. The scan follow-up and the trial pushes keep their daily 10:00 Pacific slot.
 - **Time zone:** the app reports `Intl.DateTimeFormat().resolvedOptions().timeZone` on launch and resume (`users.timezone`). A user without one falls back to `America/Los_Angeles`.
 - **Activity:** the same heartbeat stamps `users.last_active_at`, throttled to once every 30 minutes per device. Before a user's first heartbeat, the newest `push_tokens.last_seen` stands in for it.
-- **Idempotent:** every rule reads `push_sends`, so a re-run, a late run or a missed hour sends nothing twice. Each window is 3 hours wide, so a dropped GitHub run costs nothing.
+- **Idempotent:** every rule reads `push_sends`, so a re-run, a late run or a missed hour sends nothing twice. Each window is 3 hours wide, so a late or missed run costs nothing.
 
 ## Settings (Apple 4.5.4)
 
@@ -84,7 +84,9 @@ The Account page keeps the existing master switch (it registers or disables the 
 
 ## Scheduling
 
-New route `GET /api/cron/push-hourly`, same `CRON_SECRET` bearer as the daily route. It's called hourly by a GitHub Actions workflow (`.github/workflows/push-hourly.yml`, at :07). GitHub Actions was chosen over Vercel cron (hourly needs Vercel Pro, and a Hobby project with an hourly cron fails to deploy) and over Supabase `pg_cron` (it would need the secret stored in the database). Repo secrets needed: `CRON_SECRET`, `SITE_URL`.
+New route `GET /api/cron/push-hourly`, called by Vercel Cron exactly like the existing daily route. `vercel.json` lists it 24 times, one entry per hour of the day (`7 H * * *`; Vercel allows several entries on one path). Each entry runs once a day, which the Hobby plan allows (up to 100 cron entries per project), and together they make an hourly job. Vercel sends `CRON_SECRET` itself, so there's nothing to configure anywhere else. On Hobby a run can land anywhere inside its hour, which the 3-hour windows absorb.
+
+(The first draft used a GitHub Actions workflow with repo secrets. Josh preferred to keep everything on Vercel, like the existing cron, so that was dropped before release.)
 
 ## Measurement
 

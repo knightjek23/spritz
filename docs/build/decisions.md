@@ -459,11 +459,11 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
     - `winback`: inactive 7+ days, noon local, 2 per lapse, 6+ days apart
   - **Cap:** one capped push a day. Trial reminders and the check-in are exempt both ways.
   - **Settings:** four Account switches in `users.push_prefs`, mirrored as Android channels.
-  - **Scheduling:** hourly via GitHub Actions.
+  - **Scheduling:** hourly via 24 once-a-day Vercel cron entries, one per hour.
   - **Not built:** price-drop alerts. `fragrance_prices` holds estimates, not live prices.
 - **Decided by:** Josh (approved the design in chat 2026-12-03)
 - **Why each part:**
-  - **GitHub Actions:** an hourly Vercel cron needs the Pro plan and fails the deploy on Hobby. `pg_cron` would need the cron secret stored in the database.
+  - **24 daily Vercel crons:** a single hourly Vercel cron needs the Pro plan and fails the deploy on Hobby, but Hobby allows up to 100 once-a-day entries per project. Vercel sends `CRON_SECRET` itself, so nothing is configured outside Vercel. GitHub Actions with repo secrets was drafted and dropped at Josh's call; `pg_cron` would need the secret stored in the database.
   - **Windows:** every campaign is a 3-hour local window plus a `push_sends` check, so delayed, dropped or doubled runs are harmless.
   - **Check-in opt-in, exempt from the cap:** it's a daily reminder, so it's off unless the person asks for it. Once they have, it shouldn't crowd out a pick.
   - **Streak copy:** follows the no-grace streak (07a3570). A day missed is a reset, and the copy only mentions a streak that is still alive.
