@@ -45,11 +45,11 @@ One change at approval: Save Money, Smell Great also includes known dupes as che
 
 **Third line on the card.** "Alternative to Aventus" for an alternative. "From $38" when the price is a live retailer offer. Bottles that qualify only on an estimated price show no figure, because the estimates are model recollections and are never presented as a price. If offers and alternatives alone fill a side (50 or more), estimate-only bottles are dropped from that side entirely.
 
-**Note.** This puts some AI-written dupe pairings in front of free users. Generating dupes on demand for any fragrance stays a Pro feature. The personal dupes section in the signed-in feed ("Save you money") is unchanged.
+**Note.** With the section Pro only, no dupe pairings reach free users through it. The personal dupes section in the signed-in feed ("Save you money") is unchanged.
 
 **Placement.** Library, directly under Top scents for women. Signed-in feed, under Seasonal picks. Marketing home, under Seasonal picks.
 
-**Plan.** Free. Every card leads to a page with a Buy button, so it earns on affiliate clicks and has no reason to sit behind Pro.
+**Plan.** Pro only, changed by Josh 2026-12-06 (first shipped free). Gated the same way as Seasonal: free and signed-out users see the heading with the locked state and trial CTA, and the check runs before the lists load. The `/lists/save-money` page is gated too and kept out of the sitemap. Tracked as Pro feature `save_money`.
 
 **Data.** Two SQL functions in migration 0050: `list_affordable_fragrances` and `list_dupe_alternatives`. `lib/discovery/lists.ts` gains `getSaveMoney(gender)` and `getSaveMoneyAll(gender)`, which merge the two and run the existing score and rotation. Cached per 3-day window like the others. The section hides until the migration is applied.
 

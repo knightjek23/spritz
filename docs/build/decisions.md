@@ -476,7 +476,7 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
 - **Tier:** 1
 - **Choice:**
   - **Top 5:** five numbered slots pinned above the Owned list. Bottles go in from an empty slot or the card menu; reorder with arrows in an Edit sheet, no drag. Free.
-  - **Save money, smell great:** a rotating Men / Women list of bottles at $15 to $60 per 100 ml plus known dupes of pricier bottles, shown as "Alternative to X". Free. In the Library and on both home screens.
+  - **Save money, smell great:** a rotating Men / Women list of bottles at $15 to $60 per 100 ml plus known dupes of pricier bottles, shown as "Alternative to X". In the Library and on both home screens. Shipped free 2026-12-05; moved behind Pro 2026-12-06 at Josh's call, gated like Seasonal (feature `save_money`).
   - **View all:** every special list row ends in a "View all" card that opens `/lists/[slug]`, a two-column grid of up to 50. Rows keep their 10 to 12 cards.
 - **Decided by:** Josh (approved the design in chat 2026-12-05; added dupes to Save money at approval)
 - **Why each part:**

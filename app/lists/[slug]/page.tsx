@@ -58,13 +58,10 @@ export default async function ListPage({
         {def.subline && <p className="text-slate text-base mt-2 leading-relaxed">{def.subline}</p>}
       </header>
 
-      {locked && (
+      {locked && def.pro && (
         <>
-          <ProLocked
-            feature="seasonal"
-            body="In-season picks for men and women, refreshed every few days and switched over each season. Pro feature."
-          />
-          <ProGateTracker feature="seasonal" state="locked" />
+          <ProLocked feature={def.pro.feature} body={def.pro.body} />
+          <ProGateTracker feature={def.pro.feature} state="locked" />
         </>
       )}
 

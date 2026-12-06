@@ -160,7 +160,7 @@ export default function LibraryHubPage() {
       <TopScentsForWomen />
 
       {/* Crowd favorites that cost less, plus known alternatives to
-          pricier bottles. Free. Self-hides until migration 0050 is in. */}
+          pricier bottles. Pro, gated like Seasonal. */}
       <SaveMoney />
 
       {/* Quiet search affordance — for users who already know what

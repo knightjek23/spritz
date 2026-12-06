@@ -21,6 +21,7 @@ import { getTrendingThisWeek } from "@/lib/trending/this-week";
 import { getFeedRows } from "@/lib/trending/feed-rows";
 import { getTopScentsAll, getSeasonalAll, getSaveMoneyAll } from "@/lib/discovery/lists";
 import { seasonFor } from "@/lib/discovery/season";
+import type { ProFeature } from "@/lib/pro-events";
 import { LIST_MAX } from "./constants";
 
 export type ListData =
@@ -35,8 +36,9 @@ export interface ListDef {
   subline?: string;
   /** Show #n chips: the order is a ranking, not a rotating selection. */
   ranked: boolean;
-  /** Pro only. The page checks before loading, so picks never reach a free payload. */
-  pro?: boolean;
+  /** Pro only: the feature it is tracked as and the locked-state copy.
+   *  The page checks before loading, so picks never reach a free payload. */
+  pro?: { feature: ProFeature; body: string };
   /** Left out of the sitemap (Pro lists, and feeds that are often empty). */
   noindex?: boolean;
   load: () => Promise<ListData>;
@@ -93,7 +95,10 @@ export const LISTS: ListDef[] = [
     title: seasonalTitle,
     subline: "What people are reaching for this season.",
     ranked: false,
-    pro: true,
+    pro: {
+      feature: "seasonal",
+      body: "In-season picks for men and women, refreshed every few days and switched over each season. Pro feature.",
+    },
     noindex: true,
     load: () =>
       gendered(
@@ -118,6 +123,11 @@ export const LISTS: ListDef[] = [
     title: "Save money, smell great",
     subline: "Crowd favorites that cost less, and close alternatives to the pricey ones.",
     ranked: false,
+    pro: {
+      feature: "save_money",
+      body: "Well-loved bottles that cost less, and close alternatives to the pricey ones, for men and women. Refreshed every few days. Pro feature.",
+    },
+    noindex: true,
     load: () => gendered(getSaveMoneyAll("men"), getSaveMoneyAll("women")),
   },
   {
