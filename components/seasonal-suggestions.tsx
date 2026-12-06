@@ -10,7 +10,7 @@
 // in Supabase, the source of truth (lib/entitlement.ts), and is false for
 // signed-out users without a database call.
 
-import { getSeasonalPicks } from "@/lib/discovery/lists";
+import { getSeasonalPicks, getSeasonalAll } from "@/lib/discovery/lists";
 import { seasonFor } from "@/lib/discovery/season";
 import { isProUser } from "@/lib/entitlement";
 import { ProLocked } from "./pro-locked";
@@ -31,7 +31,12 @@ export async function SeasonalSuggestions() {
     );
   }
 
-  const [men, women] = await Promise.all([getSeasonalPicks("men"), getSeasonalPicks("women")]);
+  const [men, women, menAll, womenAll] = await Promise.all([
+    getSeasonalPicks("men"),
+    getSeasonalPicks("women"),
+    getSeasonalAll("men"),
+    getSeasonalAll("women"),
+  ]);
   if (men.rows.length === 0 && women.rows.length === 0) return null;
   return (
     <GenderToggle
@@ -39,10 +44,11 @@ export async function SeasonalSuggestions() {
       subline="What people are reaching for this season."
       men={men.rows}
       women={women.rows}
+      viewAll={{ href: "/lists/seasonal", men: menAll.rows.length, women: womenAll.rows.length }}
     />
   );
 }
 
-function headingFor(season: string): string {
+export function headingFor(season: string): string {
   return `${season[0].toUpperCase()}${season.slice(1)} picks`;
 }

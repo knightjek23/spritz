@@ -25,6 +25,7 @@ import { houseSlug } from "@/lib/houses";
 import { TrendingSection } from "./trending-section";
 import { TrendingFeeds } from "./trending-feeds";
 import { SeasonalSuggestions } from "./seasonal-suggestions";
+import { SaveMoney } from "./save-money";
 import {
   MostAddedToCollection,
   MostClickedToBuy,
@@ -179,6 +180,11 @@ export function ForYouFeed({
             after the personalized recs and before the general pulse.
             Strictly in-season; self-hides when empty. */}
       <SeasonalSuggestions />
+
+      {/* 3c. Save money, smell great: catalog-wide affordable picks and
+            known alternatives. The personal version (dupes for this
+            user's own bottles) is section 5 below. */}
+      <SaveMoney variant="compact" />
 
       {/* 4. Trending this week — general pulse. Sits below the
             personalized recs because it's hierarchically less relevant

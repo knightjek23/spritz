@@ -2,7 +2,9 @@
 //
 // Pipeline per list: candidates (quality floor) -> eligibility (gender,
 // season) -> score (lib/discovery/score) -> top-30 pool -> rotation
-// (lib/discovery/rotation) -> ScrollerRow[]. Cached until the window ends:
+// (lib/discovery/rotation) -> the row's ScrollerRow[]. The same scores, cut
+// at 50 with no rotation, are the View all list. "Save money, smell great"
+// runs the same scoring over its own pool. Cached until the window ends:
 // the key carries the list, the window number and, for seasonal lists, the
 // season, so on the first day of a new season the seasonal lists switch
 // immediately instead of waiting out the window. Never throws: on any error
@@ -27,6 +29,9 @@ export type Gender = "men" | "women";
 const POOL_SIZE = 30;
 const PICKS = 10;
 const MAX_UNISEX = 3;
+/** Length of the View all list, and its unisex cap (same 3-in-10 share). */
+const ALL_SIZE = 50;
+const ALL_MAX_UNISEX = 15;
 const CANDIDATE_LIMIT = 1500;
 const IN_APP_DAYS = 30;
 const CACHE_SECONDS = 3600;
@@ -111,7 +116,7 @@ async function loadTrends(): Promise<Map<string, number>> {
 
 // ---------------------------------------------------------- eligibility
 
-function fitsGender(c: Candidate, gender: Gender): boolean {
+function fitsGender(c: { gender: Candidate["gender"] }, gender: Gender): boolean {
   if (c.gender === "unisex") return true;
   return gender === "men" ? c.gender === "masculine" : c.gender === "feminine";
 }
@@ -126,22 +131,37 @@ function researchSeasonIds(season: Season): Set<string> {
 
 // ----------------------------------------------------------------- build
 
-async function buildList(gender: Gender, season: Season | null, window: number): Promise<ScrollerRow[]> {
-  const [candidates, inApp, trends] = await Promise.all([loadCandidates(), loadInApp(), loadTrends()]);
-  const fromResearch = season ? researchSeasonIds(season) : null;
+/** What a list hands back: the rotating row and the full View all list. */
+interface Built {
+  picks: ScrollerRow[];
+  all: ScrollerRow[];
+}
 
-  const eligible = candidates.filter(
-    (c) =>
-      fitsGender(c, gender) &&
-      (!season || seasonsOf(c).includes(season) || fromResearch!.has(c.id)),
-  );
-  if (eligible.length === 0) return [];
+interface Scorable {
+  id: string;
+  gender: Candidate["gender"];
+  /** Popularity rank used for scoring; 1 = most popular. */
+  rank: number;
+  row: ScrollerRow;
+}
 
-  const list: DiscoveryList = season ? `seasonal-${gender}-${season}` : gender;
-  const now = new Date();
+/**
+ * Score the eligible set, then cut it two ways. The row rotates over the
+ * top POOL_SIZE exactly as before. The View all list is the top ALL_SIZE
+ * in plain score order (no rotation: it is the whole chart, not a window),
+ * holding the same share of unisex bottles as the row does.
+ */
+async function scoreAndCut(
+  eligible: Scorable[],
+  researchList: DiscoveryList,
+  rotationKey: string,
+  window: number,
+): Promise<Built> {
+  if (eligible.length === 0) return { picks: [], all: [] };
+  const [inApp, trends] = await Promise.all([loadInApp(), loadTrends()]);
   const signals: Signals = {
-    research: researchMentions(research as ResearchFile, list, now),
-    popularityRank: new Map(eligible.map((c) => [c.id, c.popularity_rank as number])),
+    research: researchMentions(research as ResearchFile, researchList, new Date()),
+    popularityRank: new Map(eligible.map((c) => [c.id, c.rank])),
     trends,
     inApp: new Map(inApp),
   };
@@ -149,46 +169,189 @@ async function buildList(gender: Gender, season: Season | null, window: number):
   const scores = combineScores(ids, signals);
   const byId = new Map(eligible.map((c) => [c.id, c]));
 
-  const pool = [...ids]
-    .sort((a, b) => (scores.get(b) ?? 0) - (scores.get(a) ?? 0))
-    .slice(0, POOL_SIZE)
+  const ranked = [...ids]
+    .sort((a, b) => (scores.get(b) ?? 0) - (scores.get(a) ?? 0) || a.localeCompare(b))
     .map((id) => ({ id, score: scores.get(id) ?? 0, unisex: byId.get(id)!.gender === "unisex" }));
 
-  return rotate(pool, list, window, { size: PICKS, maxUnisex: MAX_UNISEX }).map((id) => {
-    const c = byId.get(id)!;
-    return { id: c.id, name: c.name, house: c.house, bottle_image_url: c.bottle_image_url };
-  });
+  const picks = rotate(ranked.slice(0, POOL_SIZE), rotationKey, window, {
+    size: PICKS,
+    maxUnisex: MAX_UNISEX,
+  }).map((id) => byId.get(id)!.row);
+
+  const all: ScrollerRow[] = [];
+  let unisex = 0;
+  for (const r of ranked) {
+    if (all.length >= ALL_SIZE) break;
+    if (r.unisex && unisex >= ALL_MAX_UNISEX) continue;
+    if (r.unisex) unisex++;
+    all.push(byId.get(r.id)!.row);
+  }
+  return { picks, all };
+}
+
+async function buildList(gender: Gender, season: Season | null, window: number): Promise<Built> {
+  const candidates = await loadCandidates();
+  const fromResearch = season ? researchSeasonIds(season) : null;
+
+  const eligible = candidates.filter(
+    (c) =>
+      fitsGender(c, gender) &&
+      (!season || seasonsOf(c).includes(season) || fromResearch!.has(c.id)),
+  );
+  const list: DiscoveryList = season ? `seasonal-${gender}-${season}` : gender;
+  return scoreAndCut(
+    eligible.map((c) => ({
+      id: c.id,
+      gender: c.gender,
+      rank: c.popularity_rank as number,
+      row: { id: c.id, name: c.name, house: c.house, bottle_image_url: c.bottle_image_url },
+    })),
+    list,
+    list,
+    window,
+  );
+}
+
+// ------------------------------------------------- save money, smell great
+//
+// Two ways in (decision D41):
+//   1. Affordable: a 100 ml price at or under SAVE_MAX_PRICE. A live
+//      retailer offer wins; a confident model estimate qualifies a bottle
+//      only when offers and alternatives cannot fill the list by themselves,
+//      and an estimate is never shown as a figure.
+//   2. A known alternative ("dupe") to a pricier, popular bottle. It is
+//      scored on the popularity of the bottle it stands in for, so the
+//      alternative to a famous fragrance ranks like the famous fragrance.
+// Both come from migration 0050. Until that is applied the RPCs error,
+// the pool is empty, and the section hides.
+
+const SAVE_MAX_PRICE = 60;
+
+interface SaveCandidate extends Scorable {
+  /** Qualified without leaning on an estimated price. */
+  solid: boolean;
+}
+
+const loadSaveMoneyPool = unstable_cache(
+  async (): Promise<SaveCandidate[]> => {
+    const supabase = createAdminClient();
+    const [aff, dupes] = await Promise.all([
+      supabase.rpc("list_affordable_fragrances", { p_max_price: SAVE_MAX_PRICE, p_limit: 600 }),
+      supabase.rpc("list_dupe_alternatives", { p_limit: 400 }),
+    ]);
+    if (aff.error) warn("save-money affordable (migration 0050 applied?)", aff.error.message);
+    if (dupes.error) warn("save-money alternatives (migration 0050 applied?)", dupes.error.message);
+
+    const out = new Map<string, SaveCandidate>();
+    // Alternatives first: their caption names the bottle they stand in for,
+    // which says more than a price does.
+    for (const d of dupes.data ?? []) {
+      out.set(d.id, {
+        id: d.id,
+        gender: d.gender as Candidate["gender"],
+        rank: Math.min(d.popularity_rank ?? Infinity, d.original_rank),
+        solid: true,
+        row: {
+          id: d.id,
+          name: d.name,
+          house: d.house,
+          bottle_image_url: d.bottle_image_url,
+          caption: `Alternative to ${d.original_name}`,
+        },
+      });
+    }
+    for (const a of aff.data ?? []) {
+      if (out.has(a.id)) continue;
+      const offer = a.price_source === "offer";
+      out.set(a.id, {
+        id: a.id,
+        gender: a.gender as Candidate["gender"],
+        rank: a.popularity_rank,
+        solid: offer,
+        row: {
+          id: a.id,
+          name: a.name,
+          house: a.house,
+          bottle_image_url: a.bottle_image_url,
+          caption: offer ? `From $${Math.round(Number(a.price))}` : null,
+        },
+      });
+    }
+    return [...out.values()];
+  },
+  ["discovery-save-money-pool"],
+  { revalidate: CACHE_SECONDS },
+);
+
+async function buildSaveMoney(gender: Gender, window: number): Promise<Built> {
+  const pool = (await loadSaveMoneyPool()).filter((c) => fitsGender(c, gender));
+  const solid = pool.filter((c) => c.solid);
+  // Estimates only make up the numbers when the solid set is short.
+  const eligible = solid.length >= ALL_SIZE ? solid : pool;
+  return scoreAndCut(eligible, gender, `save-${gender}`, window);
 }
 
 // -------------------------------------------------------------- public
 
-/** Top Scents for Men / Women: rotates every 3 days. */
-export async function getTopScents(gender: Gender): Promise<ScrollerRow[]> {
-  const window = windowIndex(new Date());
+async function cached(key: string[], build: () => Promise<Built>, where: string): Promise<Built> {
   try {
-    return await unstable_cache(() => buildList(gender, null, window), ["discovery", gender, String(window)], {
-      revalidate: CACHE_SECONDS,
-    })();
+    return await unstable_cache(build, ["discovery-v2", ...key], { revalidate: CACHE_SECONDS })();
   } catch (err) {
-    warn(`top ${gender}`, err);
-    return [];
+    warn(where, err);
+    return { picks: [], all: [] };
   }
+}
+
+function topScents(gender: Gender): Promise<Built> {
+  const window = windowIndex(new Date());
+  return cached([gender, String(window)], () => buildList(gender, null, window), `top ${gender}`);
+}
+
+/** Top Scents for Men / Women: the row, rotating every 3 days. */
+export async function getTopScents(gender: Gender): Promise<ScrollerRow[]> {
+  return (await topScents(gender)).picks;
+}
+
+/** Top Scents, the full list in score order (View all). */
+export async function getTopScentsAll(gender: Gender): Promise<ScrollerRow[]> {
+  return (await topScents(gender)).all;
+}
+
+async function seasonal(gender: Gender): Promise<{ season: Season; built: Built }> {
+  const now = new Date();
+  const season = seasonFor(now);
+  const window = windowIndex(now);
+  const built = await cached(
+    ["seasonal", gender, season, String(window)],
+    () => buildList(gender, season, window),
+    `seasonal ${gender}`,
+  );
+  return { season, built };
 }
 
 /** Seasonal Suggestions: strictly in-season, switches on the season's first day. */
 export async function getSeasonalPicks(gender: Gender): Promise<{ season: Season; rows: ScrollerRow[] }> {
-  const now = new Date();
-  const season = seasonFor(now);
-  const window = windowIndex(now);
-  try {
-    const rows = await unstable_cache(
-      () => buildList(gender, season, window),
-      ["discovery", "seasonal", gender, season, String(window)],
-      { revalidate: CACHE_SECONDS },
-    )();
-    return { season, rows };
-  } catch (err) {
-    warn(`seasonal ${gender}`, err);
-    return { season, rows: [] };
-  }
+  const { season, built } = await seasonal(gender);
+  return { season, rows: built.picks };
+}
+
+/** Seasonal Suggestions, the full in-season list (View all). */
+export async function getSeasonalAll(gender: Gender): Promise<{ season: Season; rows: ScrollerRow[] }> {
+  const { season, built } = await seasonal(gender);
+  return { season, rows: built.all };
+}
+
+function saveMoney(gender: Gender): Promise<Built> {
+  const window = windowIndex(new Date());
+  return cached(["save", gender, String(window)], () => buildSaveMoney(gender, window), `save ${gender}`);
+}
+
+/** Save money, smell great: the row, rotating every 3 days. */
+export async function getSaveMoney(gender: Gender): Promise<ScrollerRow[]> {
+  return (await saveMoney(gender)).picks;
+}
+
+/** Save money, smell great, the full list (View all). */
+export async function getSaveMoneyAll(gender: Gender): Promise<ScrollerRow[]> {
+  return (await saveMoney(gender)).all;
 }

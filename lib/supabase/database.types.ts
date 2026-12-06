@@ -145,6 +145,8 @@ export type Database = {
           timezone: string | null;
           last_active_at: string | null;
           push_prefs: Record<string, boolean>;
+          // Lifecycle email opt-out (migration 0049).
+          email_unsubscribed_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -161,6 +163,7 @@ export type Database = {
           timezone?: string | null;
           last_active_at?: string | null;
           push_prefs?: Record<string, boolean>;
+          email_unsubscribed_at?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["users"]["Insert"]>;
         Relationships: [];
@@ -174,6 +177,8 @@ export type Database = {
           note: string | null;
           added_at: string;
           price_paid_cents: number | null;
+          /** 1..5 on the user's Top 5 owned bottles, null otherwise (0050). */
+          top5_rank: number | null;
         };
         Insert: {
           id?: string;
@@ -182,6 +187,7 @@ export type Database = {
           status: "own" | "tried" | "wishlist";
           note?: string | null;
           price_paid_cents?: number | null;
+          top5_rank?: number | null;
         };
         Update: Partial<Database["public"]["Tables"]["collection_items"]["Insert"]>;
         Relationships: [
@@ -479,6 +485,30 @@ export type Database = {
           },
         ];
       };
+      email_sends: {
+        Row: {
+          id: string;
+          user_id: string;
+          campaign: string;
+          dedupe_key: string;
+          sent_at: string;
+          resend_id: string | null;
+          status: string;
+          error: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          campaign: string;
+          dedupe_key?: string;
+          sent_at?: string;
+          resend_id?: string | null;
+          status?: string;
+          error?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["email_sends"]["Insert"]>;
+        Relationships: [];
+      };
       push_sends: {
         Row: {
           id: string;
@@ -595,6 +625,39 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      // Save money, smell great (migration 0050).
+      list_affordable_fragrances: {
+        Args: { p_max_price?: number; p_limit?: number; p_min_price?: number };
+        Returns: Array<{
+          id: string;
+          name: string;
+          house: string;
+          bottle_image_url: string | null;
+          gender: string | null;
+          popularity_rank: number;
+          price: number;
+          price_source: string;
+        }>;
+      };
+      list_dupe_alternatives: {
+        Args: { p_limit?: number };
+        Returns: Array<{
+          id: string;
+          name: string;
+          house: string;
+          bottle_image_url: string | null;
+          gender: string | null;
+          popularity_rank: number | null;
+          original_id: string;
+          original_name: string;
+          original_rank: number;
+        }>;
+      };
+      // Top 5 on the Owned shelf (migration 0050).
+      set_collection_top5: {
+        Args: { p_user_id: string; p_ids: string[] };
+        Returns: undefined;
+      };
       most_clicked_fragrances: {
         Args: { p_days?: number; p_limit?: number };
         Returns: Array<{ fragrance_id: string; clicks: number }>;

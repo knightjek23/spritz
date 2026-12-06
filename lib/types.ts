@@ -141,6 +141,8 @@ export interface CollectionItem {
   added_at: string;
   /** What the user paid, in cents. Optional; drives cost per wear (0038). */
   price_paid_cents?: number | null;
+  /** 1..5 when this owned bottle is in the user's Top 5 (0050). */
+  top5_rank?: number | null;
 }
 
 /** Per-user Like / Dislike on a fragrance. Independent from collection —

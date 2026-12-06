@@ -15,6 +15,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { loadAllNotes } from "@/lib/notes";
 import { loadAllHouses } from "@/lib/houses";
 import { FAMILY_BLURB } from "@/lib/families";
+import { LISTS } from "@/lib/lists/registry";
 
 export const revalidate = 3600; // hourly
 
@@ -48,6 +49,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
     changeFrequency: p.changeFrequency,
     priority: p.priority,
+  }));
+
+  // The public "View all" list pages (app/lists/[slug]). Pro lists and
+  // the weekly feed lists, which are often empty, stay out.
+  const listEntries: MetadataRoute.Sitemap = LISTS.filter((l) => !l.noindex).map((l) => ({
+    url: `${SITE}/lists/${l.slug}`,
+    lastModified: now,
+    changeFrequency: "daily" as const,
+    priority: 0.7,
   }));
 
   // --- Fragrances --- //
@@ -125,6 +135,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticEntries,
+    ...listEntries,
     ...fragranceEntries,
     ...noteEntries,
     ...houseEntries,

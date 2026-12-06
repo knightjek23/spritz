@@ -22,6 +22,7 @@ import type {
 import { CardMenu } from "@/components/card-menu";
 import { AddToShelf } from "@/components/add-to-shelf";
 import { SpritzLoader } from "@/components/spritz-loader";
+import { TopFive, topFiveOf } from "@/components/top-five";
 
 // The API now bundles the user's reaction (like/dislike/null) per item so
 // the shelf can render the small indicator overlay without a second
@@ -134,9 +135,50 @@ function SignedInCollection() {
     refetch();
   }, [refetch]);
 
+  // Top 5 (Own tab). The order lives on the items as top5_rank; a change
+  // is drawn at once, then saved as one complete order. If the save fails
+  // the previous order is put back and the strip says so.
+  const [top5Error, setTop5Error] = useState(false);
+  const [swapForId, setSwapForId] = useState<string | null>(null);
+  const top5Ids = topFiveOf(items).map((it) => it.id);
+  const saveTop5 = useCallback((ids: string[]) => {
+    let previous: ItemWithFragrance[] = [];
+    setItems((current) => {
+      previous = current;
+      return current.map((item) => {
+        const i = ids.indexOf(item.id);
+        return { ...item, top5_rank: i === -1 ? null : i + 1 };
+      });
+    });
+    setTop5Error(false);
+    fetch("/api/collection/top5", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+      })
+      .catch(() => {
+        setItems(previous);
+        setTop5Error(true);
+      });
+  }, []);
+  function toggleTop5(id: string) {
+    if (top5Ids.includes(id)) saveTop5(top5Ids.filter((x) => x !== id));
+    else if (top5Ids.length < 5) saveTop5([...top5Ids, id]);
+    else setSwapForId(id);
+  }
+
   const empty = EMPTY_COPY[tab];
   // Bumped by the empty state's "Add a bottle": opens the "+" search above.
   const [addKey, setAddKey] = useState(0);
+  // /collection?add=1 (the welcome and shelf-nudge emails link here) opens
+  // the same search on arrival. iOS won't raise the keyboard without a tap,
+  // so the field opens ready and one tap starts typing.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("add") === "1") setAddKey(1);
+  }, []);
 
   return (
     <div className="mx-auto max-w-md px-6 pt-4 pb-10">
@@ -193,6 +235,22 @@ function SignedInCollection() {
         </div>
       )}
 
+      {/* Top 5: the user's favorites, pinned above the full Owned list. */}
+      {tab === "own" && !loading && items.length > 0 && (
+        <>
+          <TopFive
+            items={items}
+            onSave={saveTop5}
+            swapFor={items.find((it) => it.id === swapForId) ?? null}
+            onSwapClose={() => setSwapForId(null)}
+            error={top5Error}
+          />
+          <p className="font-mono text-xs uppercase tracking-widest text-slate mb-3">
+            Everything you own · {items.length}
+          </p>
+        </>
+      )}
+
       {/* Shelf rows. The card itself is a Link to the detail page; the
           kebab on the right opens a bottom-sheet menu (CardMenu) with
           Like / Dislike / Share / Buy / Find Dupe / Delete. The kebab
@@ -240,6 +298,11 @@ function SignedInCollection() {
                 }}
                 collectionItemId={it.id}
                 currentReaction={it.reaction}
+                top5={
+                  tab === "own"
+                    ? { inTop5: top5Ids.includes(it.id), onToggle: () => toggleTop5(it.id) }
+                    : undefined
+                }
                 pricePaidCents={it.price_paid_cents ?? null}
                 onPriceChange={(cents) =>
                   setItems((current) =>

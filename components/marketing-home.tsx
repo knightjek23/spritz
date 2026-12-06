@@ -18,6 +18,7 @@ import { TrendingSection } from "./trending-section";
 import { TrendingFeeds } from "./trending-feeds";
 import { PopularOnFragrantica, NewThisYear } from "./trending-db-sections";
 import { SeasonalSuggestions } from "./seasonal-suggestions";
+import { SaveMoney } from "./save-money";
 
 export function MarketingHome() {
   return (
@@ -88,6 +89,7 @@ export function MarketingHome() {
         {/* Catalog-derived surfaces: always have data even with zero users,
             query Supabase live, and self-hide if empty. */}
         <SeasonalSuggestions />
+        <SaveMoney />
         <PopularOnFragrantica />
         <NewThisYear />
       </div>

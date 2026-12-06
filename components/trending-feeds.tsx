@@ -15,8 +15,19 @@ import { BottleImage } from "@/components/bottle-image";
 import { loadAreaFeed, isFeedStale, type TrendingArea } from "@/lib/trending/feed";
 import { joinTrendingToCatalogCached } from "@/lib/trending/join";
 import type { JoinedTrendingEntry } from "@/lib/trending/types";
+import { ViewAllCard } from "@/components/fragrance-card";
+import { getFeedRows } from "@/lib/trending/feed-rows";
+import { LIST_MAX } from "@/lib/lists/constants";
 
 type AreaDef = { area: TrendingArea; title: string };
+
+/** Each area's View all page (lib/lists/registry.ts). */
+const AREA_LIST_SLUG: Record<TrendingArea, string> = {
+  google_trends: "most-searched",
+  retailer_bestsellers: "best-sellers",
+  reddit: "reddit",
+  fragrantica: "climbing",
+};
 
 // Order = display order. Friendly, on-brand titles for what each source measures.
 const DEFAULT_AREAS: AreaDef[] = [
@@ -59,6 +70,10 @@ async function AreaRow({
     return null;
   }
   if (rows.length === 0) return null;
+
+  // View all only when the feed holds more than this row shows. The count
+  // is the catalog-matched total, which is what the list page displays.
+  const fullCount = feed.entries.length > limit ? (await getFeedRows(area, LIST_MAX)).length : 0;
 
   return (
     <section className={variant === "compact" ? "mt-6 mb-6" : "w-full mt-6"}>
@@ -104,6 +119,11 @@ async function AreaRow({
               </li>
             );
           })}
+          {fullCount > rows.length && (
+            <li className="snap-start shrink-0 w-[140px]">
+              <ViewAllCard href={`/lists/${AREA_LIST_SLUG[area]}`} count={fullCount} />
+            </li>
+          )}
         </ul>
       </div>
     </section>

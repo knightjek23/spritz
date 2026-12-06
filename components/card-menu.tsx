@@ -48,6 +48,10 @@ interface CardMenuProps {
   /** Called after a successful reaction change so the parent can refresh
    *  the shelf indicator. Passed the new reaction (or null if cleared). */
   onReactionChange?: (next: Reaction | null) => void;
+  /** Owned shelf cards only: adds the "Add to / Remove from Top 5" row.
+   *  The parent owns the Top 5 (components/top-five.tsx); the menu just
+   *  closes and reports the tap. */
+  top5?: { inTop5: boolean; onToggle: () => void };
 }
 
 type ToastState = { message: string; tone: "neutral" | "error" } | null;
@@ -60,6 +64,7 @@ export function CardMenu({
   onReactionChange,
   pricePaidCents,
   onPriceChange,
+  top5,
 }: CardMenuProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -379,6 +384,17 @@ export function CardMenu({
                       label="Find Dupe"
                       onClick={onFindDupe}
                     />
+                    {top5 && (
+                      <MenuItem
+                        icon={<StarIcon filled={top5.inTop5} />}
+                        label={top5.inTop5 ? "Remove from Top 5" : "Add to Top 5"}
+                        onClick={() => {
+                          setOpen(false);
+                          top5.onToggle();
+                        }}
+                        active={top5.inTop5}
+                      />
+                    )}
                     {collectionItemId && !pricing && (
                       <MenuItem
                         icon={<TagIcon />}
@@ -596,6 +612,14 @@ function DropletIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  );
+}
+
+function StarIcon({ filled = false }: { filled?: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8L12 3.5Z" />
     </svg>
   );
 }

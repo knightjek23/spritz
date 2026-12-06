@@ -1,18 +1,12 @@
 // Shared presentational scroller for trending-style surfaces. Server component,
-// no data fetching of its own — callers pass already-fetched rows. Mirrors
-// components/trending-section.tsx (horizontal snap scroller, square bottle
-// thumbnails with the mix-blend-multiply treatment, rank chip, link to
-// /fragrance/[id]). Keeps every trending surface visually consistent.
+// no data fetching of its own: callers pass already-fetched rows. Horizontal
+// snap scroller of <FragranceCard>s, with an optional "View all" card at the
+// end that opens the full list (app/lists/[slug]).
 
-import Link from "next/link";
-import { BottleImage } from "@/components/bottle-image";
+import { FragranceCard, ViewAllCard, type ScrollerRow, type ViewAll } from "@/components/fragrance-card";
 
-export interface ScrollerRow {
-  id: string;
-  name: string;
-  house: string;
-  bottle_image_url: string | null;
-}
+// Re-exported: most callers import the row type from here.
+export type { ScrollerRow, ViewAll };
 
 export function FragranceScroller({
   title,
@@ -20,6 +14,7 @@ export function FragranceScroller({
   variant = "default",
   showRank = true,
   showHouse = true,
+  viewAll,
 }: {
   /** Section heading. Omit when the caller renders its own header
       (e.g. Seasonal Suggestions, which needs a subline and a toggle). */
@@ -31,6 +26,9 @@ export function FragranceScroller({
   /** Show the house eyebrow on each card. Off when the surrounding
       page is already scoped to one house (e.g. /house/[slug]). */
   showHouse?: boolean;
+  /** Full-list link. The card only renders when the full list is longer
+      than this row, so it never promises more than there is. */
+  viewAll?: ViewAll;
 }) {
   if (!rows || rows.length === 0) return null;
 
@@ -45,37 +43,21 @@ export function FragranceScroller({
       )}
 
       {/* scroll-pl-6 keeps snap-start items aligned to the padded content
-          edge (the page gutter) — without it, mandatory snap pulls the
+          edge (the page gutter). Without it, mandatory snap pulls the
           first card to the full-bleed border edge on load, 24px left of
           every other element on the page. */}
       <div className="-mx-6 px-6 scroll-pl-6 overflow-x-auto snap-x snap-mandatory slim-scrollbar">
         <ul className="flex gap-3 pb-2">
           {rows.map((f, i) => (
             <li key={f.id} className="snap-start shrink-0 w-[140px]">
-              <Link href={`/fragrance/${f.id}`} className="block group">
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-paper border border-ink/10 mb-2 isolate">
-                  <BottleImage
-                    src={f.bottle_image_url}
-                    house={f.house}
-                    name={f.name}
-                  />
-                  {showRank && (
-                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-cream/90 backdrop-blur-sm rounded-full font-mono text-[10px] text-ink">
-                      #{i + 1}
-                    </span>
-                  )}
-                </div>
-                {showHouse && (
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate truncate">
-                    {f.house}
-                  </p>
-                )}
-                <p className="font-display text-sm leading-tight truncate group-hover:text-emerald transition-colors">
-                  {f.name}
-                </p>
-              </Link>
+              <FragranceCard row={f} rank={showRank ? i + 1 : undefined} showHouse={showHouse} />
             </li>
           ))}
+          {viewAll && viewAll.count > rows.length && (
+            <li className="snap-start shrink-0 w-[140px]">
+              <ViewAllCard href={viewAll.href} count={viewAll.count} />
+            </li>
+          )}
         </ul>
       </div>
     </section>

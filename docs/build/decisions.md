@@ -468,3 +468,21 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
   - **Check-in opt-in, exempt from the cap:** it's a daily reminder, so it's off unless the person asks for it. Once they have, it shouldn't crowd out a pick.
   - **Streak copy:** follows the no-grace streak (07a3570). A day missed is a reset, and the copy only mentions a streak that is still alive.
 - **Spec:** `docs/superpowers/specs/2026-12-03-push-campaigns-design.md`. Migration `0048_push_campaigns.sql`.
+
+## D41 — Top 5 on the shelf, Save money smell great, and View all lists
+
+- **Date:** 2026-12-05
+- **Slice:** post-launch (web only, no native build)
+- **Tier:** 1
+- **Choice:**
+  - **Top 5:** five numbered slots pinned above the Owned list. Bottles go in from an empty slot or the card menu; reorder with arrows in an Edit sheet, no drag. Free.
+  - **Save money, smell great:** a rotating Men / Women list of bottles at $15 to $60 per 100 ml plus known dupes of pricier bottles, shown as "Alternative to X". Free. In the Library and on both home screens.
+  - **View all:** every special list row ends in a "View all" card that opens `/lists/[slug]`, a two-column grid of up to 50. Rows keep their 10 to 12 cards.
+- **Decided by:** Josh (approved the design in chat 2026-12-05; added dupes to Save money at approval)
+- **Why each part:**
+  - **12 in the row, 50 on the page:** a row shows about two and a half cards per screen, so 50 in the row is around twenty swipes and roughly 600 bottle images on the home screen.
+  - **Dupes in Save money:** Josh's call. They rank on the popularity of the bottle they stand in for. Generating dupes on demand stays Pro.
+  - **Prices:** "From $X" only for a live retailer offer. A model estimate can qualify a bottle but is never shown as a figure.
+  - **A list shows what it has:** the View all card appears only when the list is longer than the row, with the real count. The weekly feed rows ("Most searched this week") hold 7 entries today and stay that length until the collector is extended, which is a separate job.
+  - **One write for the Top 5:** `set_collection_top5` rewrites the whole order in one transaction, so it cannot half-save.
+- **Spec:** `docs/superpowers/specs/2026-12-05-top5-save-money-view-all-design.md`. Migration `0050_top5_and_save_money.sql`.

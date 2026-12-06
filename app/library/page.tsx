@@ -23,6 +23,7 @@ import Link from "next/link";
 import { TrendingFeeds } from "@/components/trending-feeds";
 import { SeasonalSuggestions } from "@/components/seasonal-suggestions";
 import { TopScentsForMen, TopScentsForWomen } from "@/components/top-scents";
+import { SaveMoney } from "@/components/save-money";
 import { TrendingSection } from "@/components/trending-section";
 import { PopularByHouse } from "@/components/popular-by-house";
 
@@ -157,6 +158,10 @@ export default function LibraryHubPage() {
       <SeasonalSuggestions />
       <TopScentsForMen />
       <TopScentsForWomen />
+
+      {/* Crowd favorites that cost less, plus known alternatives to
+          pricier bottles. Free. Self-hides until migration 0050 is in. */}
+      <SaveMoney />
 
       {/* Quiet search affordance — for users who already know what
           they're looking for and want the catalog directly. */}

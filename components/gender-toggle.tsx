@@ -20,6 +20,7 @@ export function GenderToggle({
   women,
   showRank = false,
   compact = false,
+  viewAll,
 }: {
   heading: string;
   /** One line under the heading. Omit for none. */
@@ -30,6 +31,9 @@ export function GenderToggle({
   showRank?: boolean;
   /** Tighter outer spacing, for the signed-in feed. */
   compact?: boolean;
+  /** Full-list link and how many each side holds there. The row's last
+      card opens the list on the side that is showing. */
+  viewAll?: { href: string; men: number; women: number };
 }) {
   const sides = (["men", "women"] as Side[]).filter((s) => (s === "men" ? men : women).length > 0);
   const [active, setActive] = useState<Side>(sides[0] ?? "men");
@@ -69,7 +73,12 @@ export function GenderToggle({
       )}
 
       <div role="tabpanel" aria-label={`${heading}, ${active === "men" ? "men" : "women"}`}>
-        <FragranceScroller rows={rows} variant="compact" showRank={showRank} />
+        <FragranceScroller
+          rows={rows}
+          variant="compact"
+          showRank={showRank}
+          viewAll={viewAll && { href: `${viewAll.href}?g=${active}`, count: viewAll[active] }}
+        />
       </div>
     </section>
   );
