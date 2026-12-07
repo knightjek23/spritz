@@ -13,6 +13,7 @@ import { ScanReceipt } from "@/components/scan-receipt";
 import { FragranceViewTracker } from "@/components/fragrance-view-tracker";
 import { ReviewMoment } from "@/components/review-moment";
 import { BuyOptions, type BuyOffer } from "@/components/buy-options";
+import { fragranceNetLanding, retailerSlug } from "@/lib/affiliate";
 import { SimilarSection } from "@/components/similar-section";
 import { SaveButtonsRow } from "@/components/save-buttons-row";
 import { NotesPyramid } from "@/components/notes-pyramid";
@@ -85,7 +86,7 @@ const getOffers = cache(async (id: string): Promise<BuyOffer[]> => {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("fragrance_offers")
-    .select("retailer, product_url, price, currency")
+    .select("retailer, product_url, landing_url, price, currency")
     .eq("fragrance_id", id)
     .order("price", { ascending: true, nullsFirst: false });
   if (error) {
@@ -102,6 +103,13 @@ const getOffers = cache(async (id: string): Promise<BuyOffer[]> => {
     productUrl: `/api/buy/${id}?retailer=${encodeURIComponent(o.retailer)}`,
     price: o.price,
     currency: o.currency ?? "USD",
+    // Where the tap lands, for buy_clicked: a FragranceNet offer without a
+    // verified landing_url goes to FragranceNet search (lib/buy-target.ts).
+    landing:
+      retailerSlug(o.retailer) === "fragrancenet" &&
+      !fragranceNetLanding(o.landing_url, o.product_url)
+        ? ("search" as const)
+        : ("product" as const),
   }));
 });
 

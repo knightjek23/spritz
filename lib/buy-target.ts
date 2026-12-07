@@ -6,7 +6,13 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { buildAffiliateUrl, normalizeOfferUrl, retailerSlug } from "@/lib/affiliate";
+import {
+  buildAffiliateUrl,
+  buildFragranceNetProductUrl,
+  fragranceNetLanding,
+  normalizeOfferUrl,
+  retailerSlug,
+} from "@/lib/affiliate";
 import type { Fragrance } from "@/lib/types";
 
 export async function resolveBuyTarget(
@@ -19,7 +25,7 @@ export async function resolveBuyTarget(
   if (offerRetailer) {
     const { data: offer } = await supabase
       .from("fragrance_offers")
-      .select("retailer, product_url")
+      .select("retailer, product_url, landing_url")
       .eq("fragrance_id", f.id)
       .eq("retailer", offerRetailer)
       .maybeSingle();
@@ -27,14 +33,18 @@ export async function resolveBuyTarget(
       const retailer = retailerSlug(offer.retailer);
       // FragranceNet feed URLs are legacy paths that FragranceNet 301s to
       // its current product URL, and that redirect strips impact.com's
-      // im_ref click id, so the sale isn't credited. Tested 2026-10-29:
-      // only the text-search landing keeps im_ref. Use the same verified
-      // search deeplink as the main Buy CTA for FragranceNet offers.
-      const url =
-        retailer === "fragrancenet"
-          ? buildAffiliateUrl(f).url
-          : normalizeOfferUrl(offer.product_url, offer.retailer);
-      return { url, retailer };
+      // im_ref click id, so the sale isn't credited (tested 2026-10-29).
+      // A deeplink that lands on the CURRENT product URL keeps im_ref
+      // (tested 2026-12-07), so use landing_url when it still matches this
+      // offer's SKU, and the search deeplink otherwise.
+      if (retailer === "fragrancenet") {
+        const landing = fragranceNetLanding(offer.landing_url, offer.product_url);
+        return {
+          url: landing ? buildFragranceNetProductUrl(landing) : buildAffiliateUrl(f).url,
+          retailer,
+        };
+      }
+      return { url: normalizeOfferUrl(offer.product_url, offer.retailer), retailer };
     }
   }
   const built = buildAffiliateUrl(f);

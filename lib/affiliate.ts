@@ -86,18 +86,83 @@ export function buildAffiliateUrl(f: Fragrance): {
   const query = encodeURIComponent(`${f.house} ${f.name}`);
   const searchUrl = `https://www.fragrancenet.com/fn/search/${query}`;
 
-  // Rakuten affiliate wrapping — only when both IDs configured.
-  // Format: https://click.linksynergy.com/deeplink?id=<pub>&mid=<merchant>&murl=<encoded target>
+  return { url: wrapFragranceNet(searchUrl), retailer };
+}
+
+/**
+ * Rakuten affiliate wrapping for a FragranceNet page, only when both IDs
+ * are configured; the bare URL otherwise (no attribution, no broken flow).
+ * Format: https://click.linksynergy.com/deeplink?id=<pub>&mid=<merchant>&murl=<encoded target>
+ */
+function wrapFragranceNet(target: string): string {
   if (FRAGRANCENET_RAKUTEN_PUBLISHER && FRAGRANCENET_RAKUTEN_MERCHANT) {
-    const wrapped =
+    return (
       `https://click.linksynergy.com/deeplink?id=${encodeURIComponent(
         FRAGRANCENET_RAKUTEN_PUBLISHER,
       )}&mid=${encodeURIComponent(FRAGRANCENET_RAKUTEN_MERCHANT)}` +
-      `&murl=${encodeURIComponent(searchUrl)}`;
-    return { url: wrapped, retailer };
+      `&murl=${encodeURIComponent(target)}`
+    );
   }
+  return target;
+}
 
-  return { url: searchUrl, retailer };
+// ---------------------------------------------------------------------------
+// FragranceNet direct product landing (approved 2026-12-07)
+// ---------------------------------------------------------------------------
+//
+// fragrance_offers.landing_url is FragranceNet's CURRENT product URL with a
+// "#<sku>" marker (migration 0052, filled by
+// scraper/src/backfill-fragrancenet-landing.ts). Landing there keeps
+// impact.com's im_ref because no 301 happens; tested 2026-12-07 with
+// /fragrances/nasomatto/nasomatto-black-afgano/parfum.
+//
+// The marker is the safety check: the landing is used only while its SKU
+// equals the SKU in the offer's feed link. An offer repointed to another
+// bottle (fix-fragrancenet-offers, a feed refresh) stops matching and falls
+// back to search until the backfill runs again. The same two checks live in
+// the backfill script (separate package, can't import); keep them in step.
+
+const FRAGRANCENET_PRODUCT_PATH = /^\/(perfume|cologne|fragrances)\/[^?#]+$/;
+
+/** SKU of a FragranceNet feed link: the last all-digit segment of its murl path. */
+export function fragranceNetOfferSku(productUrl: string): string | null {
+  try {
+    const outer = new URL(productUrl);
+    const murl = outer.searchParams.get("murl");
+    const segs = new URL(murl ?? productUrl).pathname.split("/").filter(Boolean);
+    const last = segs[segs.length - 1] ?? "";
+    return /^\d+$/.test(last) ? last : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The page to land on for a FragranceNet offer, or null when landing_url is
+ * missing, isn't a FragranceNet product page, or no longer matches the
+ * offer's SKU. Returned without the "#<sku>" marker.
+ */
+export function fragranceNetLanding(
+  landingUrl: string | null | undefined,
+  productUrl: string,
+): string | null {
+  if (!landingUrl) return null;
+  let u: URL;
+  try {
+    u = new URL(landingUrl);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:" || u.hostname !== "www.fragrancenet.com") return null;
+  if (!FRAGRANCENET_PRODUCT_PATH.test(u.pathname)) return null;
+  const sku = /^#(\d+)$/.exec(u.hash)?.[1];
+  if (!sku || sku !== fragranceNetOfferSku(productUrl)) return null;
+  return `${u.origin}${u.pathname}`;
+}
+
+/** Affiliate link that lands on a FragranceNet product page (from fragranceNetLanding). */
+export function buildFragranceNetProductUrl(landing: string): string {
+  return wrapFragranceNet(landing);
 }
 
 // ---------------------------------------------------------------------------

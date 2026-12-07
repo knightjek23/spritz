@@ -365,11 +365,13 @@ export type Database = {
           currency: string;
           in_stock: boolean;
           updated_at: string;
+          landing_url: string | null;
         };
         Insert: {
           fragrance_id: string;
           retailer: string;
           product_url: string;
+          landing_url?: string | null;
           price?: number | null;
           currency?: string;
           in_stock?: boolean;

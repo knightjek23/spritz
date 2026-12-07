@@ -27,6 +27,9 @@ export interface BuyOffer {
   productUrl: string;
   price: number | null;
   currency: string;
+  /** Where the tap lands: the retailer's product page, or its search
+   *  results (FragranceNet without a verified direct link, and the fallback). */
+  landing?: "product" | "search";
 }
 
 /** How many extra retailers show under the main button. */
@@ -64,7 +67,7 @@ export function BuyOptions({
   const primary: BuyOffer | null =
     offers[0] ??
     (fallbackUrl
-      ? { retailer: fallbackRetailer, productUrl: fallbackUrl, price: null, currency: "USD" }
+      ? { retailer: fallbackRetailer, productUrl: fallbackUrl, price: null, currency: "USD", landing: "search" }
       : null);
   const secondary = offers.slice(1, 1 + MAX_SECONDARY);
 
@@ -107,6 +110,7 @@ export function BuyOptions({
         onClick={() =>
           logBuyTap(primary.productUrl, "buy_button", {
             position: "primary",
+            landing: primary.landing ?? "product",
             price_shown: primary.price,
             offer_count: offerCount,
           })
@@ -139,6 +143,7 @@ export function BuyOptions({
                 onClick={() =>
                   logBuyTap(o.productUrl, "buy_options", {
                     position: "secondary",
+                    landing: o.landing ?? "product",
                     price_shown: o.price,
                     offer_count: offerCount,
                   })

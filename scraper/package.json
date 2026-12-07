@@ -47,7 +47,8 @@
     "scrape:fragrancenet-bestsellers": "tsx src/scrape-fragrancenet-bestsellers.ts",
     "import:sales-claims": "tsx src/import-sales-claims.ts",
     "rank:popularity-v2": "tsx src/rank-popularity-v2.ts",
-    "fix:fragrancenet-offers": "tsx src/fix-fragrancenet-offers.ts"
+    "fix:fragrancenet-offers": "tsx src/fix-fragrancenet-offers.ts",
+    "backfill:fragrancenet-landing": "tsx src/backfill-fragrancenet-landing.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
