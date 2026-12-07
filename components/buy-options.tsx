@@ -1,22 +1,24 @@
 "use client";
 
-// The "Buy this fragrance" CTA.
+// The Buy CTA on the fragrance page.
 //
-// Behaviour follows the Figma frame (node 193-44):
-//   - One retailer  -> the solid button links straight out. No extra tap.
-//   - Several       -> tapping the solid button REPLACES it in place with a
-//                      stacked list of outlined options, each showing the
-//                      retailer and its price.
+// Design approved 2026-12-07 (price + retailer on the button):
+//   - The solid button always links straight out to the cheapest offer and
+//     says what the tap gets you: "Buy from $62 / at FragranceNet".
+//   - Up to two more retailers sit underneath as text links
+//     ("Also at Perfumania $68 · FragranceShop $71"). There is no expand
+//     step any more: the old first tap revealed nothing and wasn't tracked.
+//   - An offer with no price, or the constructed fallback link, reads
+//     "Check price / at <retailer>".
+//   - "Paid link" sits next to the links (FTC: disclosure beside the link).
 //
-// The list replaces the button rather than opening a dropdown overlay, so
-// nothing floats above the page and the layout stays predictable on mobile.
-//
-// Offers are sorted cheapest-first by the server query. Prices come from
-// affiliate feeds and go stale between refreshes, so they're framed as
-// indicative and the retailer's own page stays authoritative.
+// Offers arrive cheapest-first from the server query. The feed stores one
+// price per retailer and no bottle size, hence "from". Prices go stale
+// between refreshes, so the retailer's own page stays authoritative.
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { logBuyTap } from "@/lib/buy-tap";
+import { track } from "@/lib/analytics";
 
 export interface BuyOffer {
   retailer: string;
@@ -27,8 +29,10 @@ export interface BuyOffer {
   currency: string;
 }
 
-function formatPrice(price: number | null, currency: string): string {
-  if (price == null) return "See price";
+/** How many extra retailers show under the main button. */
+const MAX_SECONDARY = 2;
+
+function formatPrice(price: number, currency: string): string {
   try {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -44,25 +48,69 @@ function formatPrice(price: number | null, currency: string): string {
 
 export function BuyOptions({
   offers,
-  /** Used when there are no feed offers at all — the legacy constructed
-   *  affiliate link, so the CTA never disappears. */
+  /** Used when there are no feed offers at all: the constructed affiliate
+   *  link, so the CTA never disappears. */
   fallbackUrl,
+  /** Where the fallback link lands (lib/affiliate.ts pickRetailer). */
+  fallbackRetailer = "FragranceNet",
+  /** For the buy_cta_viewed event. */
+  fragranceId,
 }: {
   offers: BuyOffer[];
   fallbackUrl?: string | null;
+  fallbackRetailer?: string;
+  fragranceId?: string;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const primary: BuyOffer | null =
+    offers[0] ??
+    (fallbackUrl
+      ? { retailer: fallbackRetailer, productUrl: fallbackUrl, price: null, currency: "USD" }
+      : null);
+  const secondary = offers.slice(1, 1 + MAX_SECONDARY);
+
+  const primaryRetailer = primary?.retailer ?? null;
+  const primaryPrice = primary?.price ?? null;
+  const offerCount = offers.length;
+
+  // buy_cta_viewed: once per page view, when the button is actually on
+  // screen, so tap rate is per impression rather than per page load.
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen.current || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (seen.current || !entries.some((e) => e.isIntersecting)) return;
+        seen.current = true;
+        io.disconnect();
+        track("buy_cta_viewed", {
+          fragrance_id: fragranceId ?? null,
+          retailer: primaryRetailer,
+          price_shown: primaryPrice,
+          offer_count: offerCount,
+        });
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [fragranceId, primaryRetailer, primaryPrice, offerCount]);
 
   // No offers and no fallback: render nothing rather than a dead button.
-  if (offers.length === 0 && !fallbackUrl) return null;
+  if (!primary) return null;
 
-  // Single destination (one offer, or none plus the fallback): straight out.
-  if (offers.length <= 1) {
-    const href = offers[0]?.productUrl ?? fallbackUrl!;
-    return (
+  return (
+    <div ref={ref} className="space-y-2">
       <a
-        href={href}
-        onClick={() => logBuyTap(href, "buy_button")}
+        href={primary.productUrl}
+        onClick={() =>
+          logBuyTap(primary.productUrl, "buy_button", {
+            position: "primary",
+            price_shown: primary.price,
+            offer_count: offerCount,
+          })
+        }
         target="_blank"
         rel="noopener noreferrer sponsored"
         // Opt out of NativeTouchLinks. It strips href on touchstart to stop
@@ -70,50 +118,46 @@ export function BuyOptions({
         // the first tap is swallowed and the user has to tap twice. A buy
         // link has no preview worth suppressing.
         data-no-longpress
-        className="block w-full text-center bg-emerald text-cream py-3 rounded-md font-medium hover:bg-emerald/90 transition"
+        className="block w-full text-center bg-emerald text-cream py-2 rounded-md hover:bg-emerald/90 transition"
       >
-        Buy this fragrance
+        <span className="block font-medium">
+          {primary.price != null
+            ? `Buy from ${formatPrice(primary.price, primary.currency)}`
+            : "Check price"}
+        </span>
+        <span className="block text-sm text-cream/80">at {primary.retailer}</span>
       </a>
-    );
-  }
 
-  // Several retailers: solid button until tapped, then the option list.
-  if (!expanded) {
-    return (
-      <button
-        type="button"
-        onClick={() => setExpanded(true)}
-        aria-expanded={false}
-        className="block w-full text-center bg-emerald text-cream py-3 rounded-md font-medium hover:bg-emerald/90 transition"
-      >
-        Buy this fragrance
-      </button>
-    );
-  }
+      {secondary.length > 0 && (
+        <p className="text-center text-sm text-slate">
+          Also at{" "}
+          {secondary.map((o, i) => (
+            <span key={o.retailer}>
+              {i > 0 && <span aria-hidden="true"> · </span>}
+              <a
+                href={o.productUrl}
+                onClick={() =>
+                  logBuyTap(o.productUrl, "buy_options", {
+                    position: "secondary",
+                    price_shown: o.price,
+                    offer_count: offerCount,
+                  })
+                }
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                data-no-longpress
+                className="inline-block py-2 text-ink underline underline-offset-2 hover:text-emerald transition"
+              >
+                {o.retailer}
+                {o.price != null ? ` ${formatPrice(o.price, o.currency)}` : ""}
+              </a>
+            </span>
+          ))}
+        </p>
+      )}
 
-  return (
-    <div className="space-y-2">
-      <ul className="space-y-2">
-        {offers.map((o) => (
-          <li key={o.retailer}>
-            <a
-              href={o.productUrl}
-              onClick={() => logBuyTap(o.productUrl, "buy_options")}
-              target="_blank"
-              rel="noopener noreferrer sponsored"
-              data-no-longpress
-              className="flex w-full items-center justify-center gap-2 border border-emerald text-ink py-3 rounded-md hover:bg-emerald/5 transition"
-            >
-              <span className="font-medium">{o.retailer}</span>
-              <span className="text-slate">
-                ({formatPrice(o.price, o.currency)})
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
       <p className="text-center font-mono text-[10px] uppercase tracking-widest text-slate">
-        Prices update periodically. Check the retailer for the current price.
+        Paid link. Prices update periodically.
       </p>
     </div>
   );

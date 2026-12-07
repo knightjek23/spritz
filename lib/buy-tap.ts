@@ -12,7 +12,12 @@
 
 import { track } from "@/lib/analytics";
 
-export function logBuyTap(href: string, source: string) {
+export function logBuyTap(
+  href: string,
+  source: string,
+  /** Extra buy_clicked props: position, price_shown, offer_count. */
+  extra: Record<string, unknown> = {},
+) {
   try {
     const u = new URL(href, window.location.origin);
     const m = u.pathname.match(/^\/api\/buy\/([^/]+)\/?$/);
@@ -26,7 +31,7 @@ export function logBuyTap(href: string, source: string) {
     if (!sent) {
       void fetch(endpoint, { method: "POST", keepalive: true }).catch(() => {});
     }
-    track("buy_clicked", { fragrance_id: id, retailer: retailer ?? "default", source });
+    track("buy_clicked", { ...extra, fragrance_id: id, retailer: retailer ?? "default", source });
   } catch {
     // ignore
   }
