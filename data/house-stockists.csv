@@ -1,106 +1,455 @@
-house,retailer,source_url
-Acqua di Parma,nordstrom,https://www.nordstrom.com/brands/acqua-di-parma--15720/beauty/fragrance
-Aramis,ulta,https://www.ulta.com/brand/all
-Ariana Grande,ulta,https://www.ulta.com/brand/all
-Azzaro,nordstrom,https://www.nordstrom.com/brands/azzaro--17174321/beauty/fragrance
-Azzaro,ulta,https://www.ulta.com/brand/all
-Balmain,ulta,https://www.ulta.com/brand/all
-Billie Eilish,ulta,https://www.ulta.com/brand/all
-Burberry,nordstrom,https://www.nordstrom.com/brands/burberry--342/beauty/fragrance
-Burberry,ulta,https://www.ulta.com/brand/all
-Bvlgari,nordstrom,https://www.nordstrom.com/brands/bvlgari--6512/beauty/fragrance
-By Kilian,nordstrom,https://www.nordstrom.com/brands/kilian-paris--14974321/beauty/fragrance
-Byredo,nordstrom,https://www.nordstrom.com/brands/byredo--10003256/beauty/fragrance
-Calvin Klein,ulta,https://www.ulta.com/brand/all
-Carolina Herrera,nordstrom,https://www.nordstrom.com/brands/carolina-herrera--3538/beauty/fragrance
-Carolina Herrera,ulta,https://www.ulta.com/brand/all
-Cartier,nordstrom,https://www.nordstrom.com/brands/cartier--9097/beauty/fragrance
-Chanel,nordstrom,https://www.nordstrom.com/brands/chanel--3503/beauty/fragrance
-Chanel,ulta,https://www.ulta.com/brand/all
-Chloé,nordstrom,https://www.nordstrom.com/brands/chloe--23260/beauty/fragrance
-Chloé,ulta,https://www.ulta.com/brand/all
-Clinique,nordstrom,https://www.nordstrom.com/brands/clinique--3550/beauty/fragrance
-Clinique,ulta,https://www.ulta.com/brand/all
-Coach,nordstrom,https://www.nordstrom.com/brands/coach--557/beauty/fragrance
-Coach,ulta,https://www.ulta.com/brand/all
-Creed,nordstrom,https://www.nordstrom.com/brands/creed--42381/beauty/fragrance
-Diesel,ulta,https://www.ulta.com/brand/all
-Dior,nordstrom,https://www.nordstrom.com/brands/dior--448/beauty/fragrance
-Dior,ulta,https://www.ulta.com/brand/all
-Diptyque,nordstrom,https://www.nordstrom.com/brands/diptyque--41604/beauty/fragrance
-Dolce&Gabbana,nordstrom,https://www.nordstrom.com/brands/dolce-gabbana--9309/beauty/fragrance
-Dolce&Gabbana,ulta,https://www.ulta.com/brand/all
-Donna Karan,nordstrom,https://www.nordstrom.com/brands/donna-karan-new-york--3497/beauty/fragrance
-Donna Karan,ulta,https://www.ulta.com/brand/all
-Elizabeth Arden,ulta,https://www.ulta.com/brand/all
-Ellis Brooklyn,nordstrom,https://www.nordstrom.com/brands/ellis-brooklyn--10003656/beauty/fragrance
-Ellis Brooklyn,ulta,https://www.ulta.com/brand/all
-Estée Lauder,nordstrom,https://www.nordstrom.com/brands/estee-lauder--739/beauty/fragrance
-Estée Lauder,ulta,https://www.ulta.com/brand/all
-Giorgio Armani,nordstrom,https://www.nordstrom.com/brands/armani--81038336/beauty/fragrance
-Givenchy,nordstrom,https://www.nordstrom.com/brands/givenchy--941/beauty/fragrance
-Givenchy,ulta,https://www.ulta.com/brand/all
-Gucci,nordstrom,https://www.nordstrom.com/brands/gucci--3506/beauty/fragrance
-Guerlain,nordstrom,https://www.nordstrom.com/brands/guerlain--9404/beauty/fragrance
-Guerlain,ulta,https://www.ulta.com/brand/all
-Hermès,nordstrom,https://www.nordstrom.com/brands/hermes--3678/beauty/fragrance
-Hugo Boss,nordstrom,https://www.nordstrom.com/brands/boss--1037/beauty/fragrance
-Hugo Boss,ulta,https://www.ulta.com/brand/all
-Issey Miyake,nordstrom,https://www.nordstrom.com/brands/issey-miyake--1117/beauty/fragrance
-Jean Paul Gaultier,nordstrom,https://www.nordstrom.com/brands/jean-paul-gaultier--3498/beauty/fragrance
-Jean Paul Gaultier,ulta,https://www.ulta.com/brand/all
-Jimmy Choo,nordstrom,https://www.nordstrom.com/brands/jimmy-choo--23840/beauty/fragrance
-Jimmy Choo,ulta,https://www.ulta.com/brand/all
-Jo Malone London,nordstrom,https://www.nordstrom.com/brands/jo-malone-london--26720/beauty/fragrance
-Jo Malone London,ulta,https://www.ulta.com/brand/all
-John Varvatos,nordstrom,https://www.nordstrom.com/brands/john-varvatos--4077/beauty/fragrance
-Juicy Couture,nordstrom,https://www.nordstrom.com/brands/juicy-couture--2885/beauty/fragrance
-Juicy Couture,ulta,https://www.ulta.com/brand/all
-Kate Spade,ulta,https://www.ulta.com/brand/all
-Lancôme,nordstrom,https://www.nordstrom.com/brands/lancome--1434/beauty/fragrance
-Lancôme,ulta,https://www.ulta.com/brand/all
-Le Labo,nordstrom,https://www.nordstrom.com/brands/le-labo--10003199/beauty/fragrance
-Maison Francis Kurkdjian,nordstrom,https://www.nordstrom.com/brands/maison-francis-kurkdjian--68454319/beauty/fragrance
-Maison Margiela,nordstrom,https://www.nordstrom.com/brands/maison-margiela--10003102/beauty/fragrance
-Marc Jacobs,nordstrom,https://www.nordstrom.com/brands/marc-jacobs--8432/beauty/fragrance
-Marc Jacobs,ulta,https://www.ulta.com/brand/all
-Michael Kors,nordstrom,https://www.nordstrom.com/brands/michael-kors--3496/beauty/fragrance
-Miu Miu,nordstrom,https://www.nordstrom.com/brands/miu-miu--38523/beauty/fragrance
-Miu Miu,ulta,https://www.ulta.com/brand/all
-Montblanc,nordstrom,https://www.nordstrom.com/brands/montblanc--19780/beauty/fragrance
-Montblanc,ulta,https://www.ulta.com/brand/all
-Moschino,nordstrom,https://www.nordstrom.com/brands/moschino--6312/beauty/fragrance
-Moschino,ulta,https://www.ulta.com/brand/all
-Mugler,nordstrom,https://www.nordstrom.com/brands/mugler--81011086/beauty/fragrance
-Mugler,ulta,https://www.ulta.com/brand/all
-Narciso Rodriguez,nordstrom,https://www.nordstrom.com/brands/narciso-rodriguez--5009/beauty/fragrance
-Nest,nordstrom,https://www.nordstrom.com/brands/nest-new-york--59220/beauty/fragrance
-Nest,ulta,https://www.ulta.com/brand/all
-Parfums de Marly,nordstrom,https://www.nordstrom.com/brands/parfums-de-marly--66485/beauty/fragrance
-Paris Hilton,ulta,https://www.ulta.com/brand/all
-Perry Ellis,ulta,https://www.ulta.com/brand/all
-Philosophy,ulta,https://www.ulta.com/brand/all
-Phlur,nordstrom,https://www.nordstrom.com/brands/phlur--81021460/beauty/fragrance
-Prada,nordstrom,https://www.nordstrom.com/brands/prada--4280/beauty/fragrance
-Prada,ulta,https://www.ulta.com/brand/all
-Rabanne,nordstrom,https://www.nordstrom.com/brands/rabanne--60560/beauty/fragrance
-Rabanne,ulta,https://www.ulta.com/brand/all
-Ralph Lauren,nordstrom,https://www.nordstrom.com/brands/ralph-lauren--4205/beauty/fragrance
-Ralph Lauren,ulta,https://www.ulta.com/brand/all
-Sabrina Carpenter,nordstrom,https://www.nordstrom.com/brands/sabrina-carpenter--81022536/beauty/fragrance
-Sabrina Carpenter,ulta,https://www.ulta.com/brand/all
-Snif,ulta,https://www.ulta.com/brand/all
-Sol de Janeiro,nordstrom,https://www.nordstrom.com/brands/sol-de-janeiro--81025950/beauty/fragrance
-Sol de Janeiro,ulta,https://www.ulta.com/brand/all
-Tom Ford,nordstrom,https://www.nordstrom.com/brands/tom-ford--9495/beauty/fragrance
-Tom Ford,ulta,https://www.ulta.com/brand/all
-Tory Burch,nordstrom,https://www.nordstrom.com/brands/tory-burch--9423/beauty/fragrance
-Tory Burch,ulta,https://www.ulta.com/brand/all
-Valentino,nordstrom,https://www.nordstrom.com/brands/valentino--7966/beauty/fragrance
-Valentino,ulta,https://www.ulta.com/brand/all
-Versace,nordstrom,https://www.nordstrom.com/brands/versace--4550/beauty/fragrance
-Versace,ulta,https://www.ulta.com/brand/all
-Viktor&Rolf,nordstrom,https://www.nordstrom.com/brands/viktor-rolf--8846/beauty/fragrance
-Viktor&Rolf,ulta,https://www.ulta.com/brand/all
-Yves Saint Laurent,nordstrom,https://www.nordstrom.com/brands/yves-saint-laurent--3544/beauty/fragrance
-Yves Saint Laurent,ulta,https://www.ulta.com/brand/all
+house,retailer,source_url,coverage
+Abercrombie & Fitch,abercrombie_and_fitch,https://www.abercrombie.com/,
+Acqua di Parma,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Acqua di Parma,dillards,https://www.dillards.com/c/beauty-fragrance,
+Acqua di Parma,macys,https://www.macys.com/shop/featured/perfume,select
+Acqua di Parma,nordstrom,https://www.nordstrom.com/brands/acqua-di-parma--15720/beauty/fragrance,
+Aesop,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Aesop,macys,https://www.macys.com/shop/featured/perfume,select
+Aesop,nordstrom,https://www.nordstrom.com/brands/aesop--10004092/beauty/fragrance,
+Afnan,ulta,https://www.ulta.com/shop/fragrance/all,select
+Akro,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Akro,macys,https://www.macys.com/shop/featured/perfume,select
+Akro,nordstrom,https://www.nordstrom.com/brands/akro--81045132/beauty/fragrance,select
+Amouage,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Amouage,nordstrom,https://www.nordstrom.com/brands/amouage--81012642/beauty/fragrance,select
+Arabian Oud,ulta,https://www.ulta.com/shop/fragrance/all,select
+Aramis,ulta,https://www.ulta.com/shop/fragrance/all,
+Ariana Grande,sephora,https://www.sephora.com/brand/ariana-grande-fragrances,
+Ariana Grande,ulta,https://www.ulta.com/shop/fragrance/all,
+Armaf,ulta,https://www.ulta.com/shop/fragrance/all,select
+Atelier des Ors,nordstrom,https://www.nordstrom.com/brands/atelier-des-ors--81042950/beauty/fragrance,select
+Azzaro,dillards,https://www.dillards.com/c/beauty-fragrance,
+Azzaro,macys,https://www.macys.com/shop/featured/perfume,
+Azzaro,nordstrom,https://www.nordstrom.com/brands/azzaro--17174321/beauty/fragrance,
+Azzaro,sephora,https://www.sephora.com/brand/azzaro,
+Azzaro,ulta,https://www.ulta.com/shop/fragrance/all,
+Bath & Body Works,bath_and_body_works,https://www.bathandbodyworks.com/,
+Bath & Body Works,ulta,https://www.ulta.com/shop/fragrance/all,select
+BDK Parfums,nordstrom,https://www.nordstrom.com/brands/bdk-parfums--81040354/beauty/fragrance,select
+Beyoncé,ulta,https://www.ulta.com/shop/fragrance/all,
+Billie Eilish,macys,https://www.macys.com/shop/featured/perfume,
+Billie Eilish,sephora,https://www.sephora.com/brand/eilish-fragrance-billie-eilish,
+Billie Eilish,ulta,https://www.ulta.com/shop/fragrance/all,
+Boadicea the Victorious,nordstrom,https://www.nordstrom.com/brands/boadicea-the-victorious--81042966/beauty/fragrance,select
+Bon Parfumeur,nordstrom,https://www.nordstrom.com/brands/bon-parfumeur--81013390/beauty/fragrance,select
+Bond No 9,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Bond No 9,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Boy Smells,dillards,https://www.dillards.com/c/beauty-fragrance,
+Boy Smells,nordstrom,https://www.nordstrom.com/brands/boy-smells--21694322/beauty/fragrance,
+Boy Smells,sephora,https://www.sephora.com/brand/boysmells,
+Burberry,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Burberry,dillards,https://www.dillards.com/c/beauty-fragrance,
+Burberry,macys,https://www.macys.com/shop/featured/perfume,
+Burberry,nordstrom,https://www.nordstrom.com/brands/burberry--342/beauty/fragrance,
+Burberry,sephora,https://www.sephora.com/brand/burberry,
+Burberry,ulta,https://www.ulta.com/shop/fragrance/all,
+Bvlgari,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Bvlgari,dillards,https://www.dillards.com/c/beauty-fragrance,
+Bvlgari,macys,https://www.macys.com/shop/featured/perfume,
+Bvlgari,nordstrom,https://www.nordstrom.com/brands/bvlgari--6512/beauty/fragrance,
+By / Rosie Jane,nordstrom,https://www.nordstrom.com/brands/by-rosie-jane--10003926/beauty/fragrance,
+By / Rosie Jane,sephora,https://www.sephora.com/brand/by-rosie-jane,
+By Kilian,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+By Kilian,dillards,https://www.dillards.com/c/beauty-fragrance,
+By Kilian,macys,https://www.macys.com/shop/featured/perfume,select
+By Kilian,nordstrom,https://www.nordstrom.com/brands/kilian-paris--14974321/beauty/fragrance,
+By Kilian,sephora,https://www.sephora.com/brand/kilian,select
+Byredo,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Byredo,macys,https://www.macys.com/shop/featured/perfume,select
+Byredo,nordstrom,https://www.nordstrom.com/brands/byredo--10003256/beauty/fragrance,
+Byredo,sephora,https://www.sephora.com/brand/byredo,select
+Cacharel,macys,https://www.macys.com/shop/featured/perfume,
+Calvin Klein,macys,https://www.macys.com/shop/featured/perfume,
+Calvin Klein,ulta,https://www.ulta.com/shop/fragrance/all,
+Carolina Herrera,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Carolina Herrera,dillards,https://www.dillards.com/c/beauty-fragrance,
+Carolina Herrera,macys,https://www.macys.com/shop/featured/perfume,
+Carolina Herrera,nordstrom,https://www.nordstrom.com/brands/carolina-herrera--3538/beauty/fragrance,
+Carolina Herrera,sephora,https://www.sephora.com/brand/carolina-herrera,
+Carolina Herrera,ulta,https://www.ulta.com/shop/fragrance/all,
+Cartier,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Cartier,macys,https://www.macys.com/shop/featured/perfume,select
+Cartier,nordstrom,https://www.nordstrom.com/brands/cartier--9097/beauty/fragrance,
+Chanel,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Chanel,dillards,https://www.dillards.com/c/beauty-fragrance,
+Chanel,macys,https://www.macys.com/shop/featured/perfume,
+Chanel,nordstrom,https://www.nordstrom.com/brands/chanel--3503/beauty/fragrance,
+Chanel,sephora,https://www.sephora.com/brand/chanel,select
+Chanel,ulta,https://www.ulta.com/shop/fragrance/all,
+Chloé,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Chloé,dillards,https://www.dillards.com/c/beauty-fragrance,
+Chloé,macys,https://www.macys.com/shop/featured/perfume,
+Chloé,nordstrom,https://www.nordstrom.com/brands/chloe--23260/beauty/fragrance,
+Chloé,sephora,https://www.sephora.com/brand/chloe,
+Chloé,ulta,https://www.ulta.com/shop/fragrance/all,
+Clean,sephora,https://www.sephora.com/brand/clean-reserve,
+Clean,ulta,https://www.ulta.com/shop/fragrance/all,
+Clive Christian,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Clive Christian,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Clive Christian,nordstrom,https://www.nordstrom.com/brands/clive-christian--7873/beauty/fragrance,select
+Coach,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Coach,dillards,https://www.dillards.com/c/beauty-fragrance,
+Coach,macys,https://www.macys.com/shop/featured/perfume,
+Coach,nordstrom,https://www.nordstrom.com/brands/coach--557/beauty/fragrance,
+Coach,sephora,https://www.sephora.com/brand/coach,
+Coach,ulta,https://www.ulta.com/shop/fragrance/all,
+Comme des Garcons,nordstrom,https://www.nordstrom.com/brands/comme-des-garcons--3539/beauty/fragrance,select
+Commodity,sephora,https://www.sephora.com/brand/commodity,
+Creed,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Creed,dillards,https://www.dillards.com/c/beauty-fragrance,
+Creed,macys,https://www.macys.com/shop/featured/perfume,select
+Creed,nordstrom,https://www.nordstrom.com/brands/creed--42381/beauty/fragrance,
+DedCool,sephora,https://www.sephora.com/brand/dedcool,
+Dior,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Dior,dillards,https://www.dillards.com/c/beauty-fragrance,
+Dior,macys,https://www.macys.com/shop/featured/perfume,
+Dior,nordstrom,https://www.nordstrom.com/brands/dior--448/beauty/fragrance,
+Dior,sephora,https://www.sephora.com/brand/dior,
+Dior,ulta,https://www.ulta.com/shop/fragrance/all,
+Diptyque,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Diptyque,dillards,https://www.dillards.com/c/beauty-fragrance,
+Diptyque,nordstrom,https://www.nordstrom.com/brands/diptyque--41604/beauty/fragrance,
+Dolce&Gabbana,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Dolce&Gabbana,dillards,https://www.dillards.com/c/beauty-fragrance,
+Dolce&Gabbana,macys,https://www.macys.com/shop/featured/perfume,
+Dolce&Gabbana,nordstrom,https://www.nordstrom.com/brands/dolce-gabbana--9309/beauty/fragrance,
+Dolce&Gabbana,sephora,https://www.sephora.com/brand/dolce-gabbana,
+Dolce&Gabbana,ulta,https://www.ulta.com/shop/fragrance/all,
+Donna Karan,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Donna Karan,dillards,https://www.dillards.com/c/beauty-fragrance,
+Donna Karan,macys,https://www.macys.com/shop/featured/perfume,
+Donna Karan,nordstrom,https://www.nordstrom.com/brands/donna-karan-new-york--3497/beauty/fragrance,
+Donna Karan,sephora,https://www.sephora.com/brand/donna-karan,
+Donna Karan,ulta,https://www.ulta.com/shop/fragrance/all,
+Dries Van Noten,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Dries Van Noten,nordstrom,https://www.nordstrom.com/brands/dries-van-noten--17560/beauty/fragrance,select
+DS&Durga,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Elizabeth Arden,macys,https://www.macys.com/shop/featured/perfume,
+Elizabeth Arden,nordstrom,https://www.nordstrom.com/brands/elizabeth-arden--4307/beauty/fragrance,
+Elizabeth Arden,ulta,https://www.ulta.com/shop/fragrance/all,
+Ellis Brooklyn,nordstrom,https://www.nordstrom.com/brands/ellis-brooklyn--10003656/beauty/fragrance,
+Ellis Brooklyn,sephora,https://www.sephora.com/brand/ellis-brooklyn,
+Ellis Brooklyn,ulta,https://www.ulta.com/shop/fragrance/all,
+Escentric Molecules,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Escentric Molecules,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Escentric Molecules,nordstrom,https://www.nordstrom.com/brands/escentric-molecules--81025642/beauty/fragrance,select
+Essential Parfums,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Essential Parfums,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Essential Parfums,nordstrom,https://www.nordstrom.com/brands/essential-parfums--81043084/beauty/fragrance,select
+Estée Lauder,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Estée Lauder,dillards,https://www.dillards.com/c/beauty-fragrance,
+Estée Lauder,macys,https://www.macys.com/shop/featured/perfume,
+Estée Lauder,nordstrom,https://www.nordstrom.com/brands/estee-lauder--739/beauty/fragrance,
+Estée Lauder,sephora,https://www.sephora.com/brand/estee-lauder,
+Estée Lauder,ulta,https://www.ulta.com/shop/fragrance/all,
+Etat Libre d'Orange,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Etat Libre d'Orange,nordstrom,https://www.nordstrom.com/brands/etat-libre-dorange--81045922/beauty/fragrance,select
+Ex Nihilo,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Ex Nihilo,nordstrom,https://www.nordstrom.com/brands/ex-nihilo--81025826/beauty/fragrance,select
+Floral Street,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Floral Street,ulta,https://www.ulta.com/shop/fragrance/all,
+Fragrance Du Bois,nordstrom,https://www.nordstrom.com/brands/fragrance-du-bois--81040722/beauty/fragrance,select
+Frederic Malle,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Frederic Malle,nordstrom,https://www.nordstrom.com/brands/frederic-malle--15254319/beauty/fragrance,select
+Fugazzi,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Fugazzi,nordstrom,https://www.nordstrom.com/brands/fugazzi--81035364/beauty/fragrance,select
+Fugazzi,sephora,https://www.sephora.com/brand/fugazzi,select
+Giardini Di Toscana,nordstrom,https://www.nordstrom.com/brands/giardini-di-toscana--81043182/beauty/fragrance,select
+Giorgio Armani,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Giorgio Armani,dillards,https://www.dillards.com/c/beauty-fragrance,
+Giorgio Armani,macys,https://www.macys.com/shop/featured/perfume,
+Giorgio Armani,nordstrom,https://www.nordstrom.com/brands/armani--81038336/beauty/fragrance,
+Giorgio Armani,sephora,https://www.sephora.com/brand/giorgio-armani-beauty,
+Giorgio Armani,ulta,https://www.ulta.com/shop/fragrance/all,
+Givenchy,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Givenchy,dillards,https://www.dillards.com/c/beauty-fragrance,
+Givenchy,macys,https://www.macys.com/shop/featured/perfume,
+Givenchy,nordstrom,https://www.nordstrom.com/brands/givenchy--941/beauty/fragrance,
+Givenchy,sephora,https://www.sephora.com/brand/givenchy,
+Givenchy,ulta,https://www.ulta.com/shop/fragrance/all,
+Glossier,sephora,https://www.sephora.com/brand/glossier,
+Granado,nordstrom,https://www.nordstrom.com/brands/granado--81031480/beauty/fragrance,select
+Gucci,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Gucci,dillards,https://www.dillards.com/c/beauty-fragrance,
+Gucci,macys,https://www.macys.com/shop/featured/perfume,
+Gucci,nordstrom,https://www.nordstrom.com/brands/gucci--3506/beauty/fragrance,
+Gucci,sephora,https://www.sephora.com/brand/gucci,
+Gucci,ulta,https://www.ulta.com/shop/fragrance/all,
+Guerlain,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Guerlain,dillards,https://www.dillards.com/c/beauty-fragrance,
+Guerlain,macys,https://www.macys.com/shop/featured/perfume,
+Guerlain,nordstrom,https://www.nordstrom.com/brands/guerlain--9404/beauty/fragrance,
+Guerlain,sephora,https://www.sephora.com/brand/guerlain,
+Guerlain,ulta,https://www.ulta.com/shop/fragrance/all,
+Henry Rose,nordstrom,https://www.nordstrom.com/brands/henry-rose--81018566/beauty/fragrance,
+Henry Rose,sephora,https://www.sephora.com/brand/henry-rose,
+Heretic Parfum,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Heretic Parfum,nordstrom,https://www.nordstrom.com/brands/heretic--56574319/beauty/fragrance,select
+Hermès,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Hermès,macys,https://www.macys.com/shop/featured/perfume,select
+Hermès,nordstrom,https://www.nordstrom.com/brands/hermes--3678/beauty/fragrance,
+Hermès,sephora,https://www.sephora.com/brand/hermes,select
+Hollister,hollister,https://www.hollisterco.com/,
+Houbigant,nordstrom,https://www.nordstrom.com/brands/houbigant-paris--8681/beauty/fragrance,select
+Hugo Boss,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Hugo Boss,dillards,https://www.dillards.com/c/beauty-fragrance,
+Hugo Boss,macys,https://www.macys.com/shop/featured/perfume,
+Hugo Boss,nordstrom,https://www.nordstrom.com/brands/boss--1037/beauty/fragrance,
+Hugo Boss,sephora,https://www.sephora.com/brand/hugo-boss,
+Hugo Boss,ulta,https://www.ulta.com/shop/fragrance/all,
+Indult,nordstrom,https://www.nordstrom.com/brands/indult--81048280/beauty/fragrance,select
+Initio Parfums Prives,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Initio Parfums Prives,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Initio Parfums Prives,macys,https://www.macys.com/shop/featured/perfume,select
+Initio Parfums Prives,nordstrom,https://www.nordstrom.com/brands/initio--81022000/beauty/fragrance,select
+Issey Miyake,dillards,https://www.dillards.com/c/beauty-fragrance,
+Issey Miyake,macys,https://www.macys.com/shop/featured/perfume,
+Issey Miyake,nordstrom,https://www.nordstrom.com/brands/issey-miyake--1117/beauty/fragrance,
+Jean Paul Gaultier,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Jean Paul Gaultier,dillards,https://www.dillards.com/c/beauty-fragrance,
+Jean Paul Gaultier,macys,https://www.macys.com/shop/featured/perfume,
+Jean Paul Gaultier,nordstrom,https://www.nordstrom.com/brands/jean-paul-gaultier--3498/beauty/fragrance,
+Jean Paul Gaultier,sephora,https://www.sephora.com/brand/jean-paul-gaultier,
+Jean Paul Gaultier,ulta,https://www.ulta.com/shop/fragrance/all,
+Jennifer Lopez,macys,https://www.macys.com/shop/featured/perfume,
+Jil Sander,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Jimmy Choo,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Jimmy Choo,dillards,https://www.dillards.com/c/beauty-fragrance,
+Jimmy Choo,macys,https://www.macys.com/shop/featured/perfume,
+Jimmy Choo,nordstrom,https://www.nordstrom.com/brands/jimmy-choo--23840/beauty/fragrance,
+Jimmy Choo,sephora,https://www.sephora.com/brand/jimmy-choo,
+Jimmy Choo,ulta,https://www.ulta.com/shop/fragrance/all,
+Jo Malone London,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Jo Malone London,dillards,https://www.dillards.com/c/beauty-fragrance,
+Jo Malone London,macys,https://www.macys.com/shop/featured/perfume,
+Jo Malone London,nordstrom,https://www.nordstrom.com/brands/jo-malone-london--26720/beauty/fragrance,
+Jo Malone London,sephora,https://www.sephora.com/brand/jo-malone-london,
+Jo Malone London,ulta,https://www.ulta.com/shop/fragrance/all,
+Juicy Couture,macys,https://www.macys.com/shop/featured/perfume,
+Juicy Couture,nordstrom,https://www.nordstrom.com/brands/juicy-couture--2885/beauty/fragrance,
+Juicy Couture,sephora,https://www.sephora.com/brand/juicy-couture,
+Juicy Couture,ulta,https://www.ulta.com/shop/fragrance/all,
+Juliette Has A Gun,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Juliette Has A Gun,sephora,https://www.sephora.com/brand/juliette-has-a-gun,
+Kate Spade,macys,https://www.macys.com/shop/featured/perfume,
+Kate Spade,ulta,https://www.ulta.com/shop/fragrance/all,
+Kayali Fragrances,sephora,https://www.sephora.com/brand/kayali,
+Kenzo,macys,https://www.macys.com/shop/featured/perfume,
+Khadlaj Perfumes,ulta,https://www.ulta.com/shop/fragrance/all,select
+Korres,macys,https://www.macys.com/shop/featured/perfume,
+Korres,sephora,https://www.sephora.com/brand/korres,
+Kylie Cosmetics,macys,https://www.macys.com/shop/featured/perfume,
+Kylie Cosmetics,ulta,https://www.ulta.com/shop/fragrance/all,
+L'Occitane en Provence,macys,https://www.macys.com/shop/featured/perfume,
+L'Occitane en Provence,nordstrom,https://www.nordstrom.com/brands/loccitane--8216/beauty/fragrance,
+L'Occitane en Provence,sephora,https://www.sephora.com/brand/l-occitane,
+L'Occitane en Provence,ulta,https://www.ulta.com/shop/fragrance/all,
+Lacoste Fragrances,dillards,https://www.dillards.com/c/beauty-fragrance,
+Lacoste Fragrances,macys,https://www.macys.com/shop/featured/perfume,
+Lalique,macys,https://www.macys.com/shop/featured/perfume,select
+Lancôme,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Lancôme,dillards,https://www.dillards.com/c/beauty-fragrance,
+Lancôme,macys,https://www.macys.com/shop/featured/perfume,
+Lancôme,nordstrom,https://www.nordstrom.com/brands/lancome--1434/beauty/fragrance,
+Lancôme,sephora,https://www.sephora.com/brand/lancome,
+Lancôme,ulta,https://www.ulta.com/shop/fragrance/all,
+Lanvin,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Lanvin,nordstrom,https://www.nordstrom.com/brands/lanvin--3755/beauty/fragrance,select
+Lattafa Perfumes,ulta,https://www.ulta.com/shop/fragrance/all,select
+Le Labo,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Le Labo,nordstrom,https://www.nordstrom.com/brands/le-labo--10003199/beauty/fragrance,
+Loewe,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Lore,sephora,https://www.sephora.com/brand/lore,select
+Lush,lush,https://www.lush.com/us/en_us,
+Lush,ulta,https://www.ulta.com/shop/fragrance/all,select
+Maison Crivelli,nordstrom,https://www.nordstrom.com/brands/maison-crivelli--81039574/beauty/fragrance,select
+Maison Francis Kurkdjian,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Maison Francis Kurkdjian,dillards,https://www.dillards.com/c/beauty-fragrance,
+Maison Francis Kurkdjian,macys,https://www.macys.com/shop/featured/perfume,select
+Maison Francis Kurkdjian,nordstrom,https://www.nordstrom.com/brands/maison-francis-kurkdjian--68454319/beauty/fragrance,
+Maison Louis Marie,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Maison Louis Marie,nordstrom,https://www.nordstrom.com/brands/maison-louis-marie--81042654/beauty/fragrance,
+Maison Louis Marie,sephora,https://www.sephora.com/brand/maison-louis-marie,
+Maison Louis Marie,ulta,https://www.ulta.com/shop/fragrance/all,
+Maison Martin Margiela,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Maison Martin Margiela,dillards,https://www.dillards.com/c/beauty-fragrance,
+Maison Martin Margiela,macys,https://www.macys.com/shop/featured/perfume,
+Maison Martin Margiela,nordstrom,https://www.nordstrom.com/brands/maison-margiela--10003102/beauty/fragrance,
+Maison Martin Margiela,sephora,https://www.sephora.com/brand/maison-margiela,
+Maison Mataha,nordstrom,https://www.nordstrom.com/brands/maison-mataha--81043184/beauty/fragrance,select
+Mancera,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Mancera,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Mancera,nordstrom,https://www.nordstrom.com/brands/mancera-paris--81023684/beauty/fragrance,select
+Marc Jacobs,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Marc Jacobs,dillards,https://www.dillards.com/c/beauty-fragrance,
+Marc Jacobs,macys,https://www.macys.com/shop/featured/perfume,
+Marc Jacobs,nordstrom,https://www.nordstrom.com/brands/marc-jacobs--8432/beauty/fragrance,
+Marc Jacobs,sephora,https://www.sephora.com/brand/marc-jacobs-beauty,
+Marc Jacobs,ulta,https://www.ulta.com/shop/fragrance/all,
+Matiere Premiere,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Matiere Premiere,nordstrom,https://www.nordstrom.com/brands/matiere-premiere--81025798/beauty/fragrance,select
+Memo Paris,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Memo Paris,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Memo Paris,macys,https://www.macys.com/shop/featured/perfume,select
+Memo Paris,nordstrom,https://www.nordstrom.com/brands/memo-paris--81025770/beauty/fragrance,select
+Michael Kors,macys,https://www.macys.com/shop/featured/perfume,
+Michael Kors,nordstrom,https://www.nordstrom.com/brands/michael-kors--3496/beauty/fragrance,
+Michael Malul London,macys,https://www.macys.com/shop/featured/perfume,select
+Michael Malul London,nordstrom,https://www.nordstrom.com/brands/michael-malul--81024698/beauty/fragrance,select
+Michael Malul London,ulta,https://www.ulta.com/shop/fragrance/all,select
+Mind Games,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Mind Games,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Mind Games,macys,https://www.macys.com/shop/featured/perfume,select
+Mind Games,nordstrom,https://www.nordstrom.com/brands/mind-games--81022718/beauty/fragrance,select
+Missoni,nordstrom,https://www.nordstrom.com/brands/missoni--9386/beauty/fragrance,select
+Miu Miu,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Miu Miu,dillards,https://www.dillards.com/c/beauty-fragrance,
+Miu Miu,macys,https://www.macys.com/shop/featured/perfume,
+Miu Miu,nordstrom,https://www.nordstrom.com/brands/miu-miu--38523/beauty/fragrance,
+Miu Miu,sephora,https://www.sephora.com/brand/miu-miu,
+Miu Miu,ulta,https://www.ulta.com/shop/fragrance/all,
+Montale,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Montale,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Montale,nordstrom,https://www.nordstrom.com/brands/montale-paris--81023692/beauty/fragrance,select
+Montale,sephora,https://www.sephora.com/brand/montale,select
+Montblanc,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Montblanc,dillards,https://www.dillards.com/c/beauty-fragrance,
+Montblanc,macys,https://www.macys.com/shop/featured/perfume,
+Montblanc,nordstrom,https://www.nordstrom.com/brands/montblanc--19780/beauty/fragrance,
+Montblanc,sephora,https://www.sephora.com/brand/montblanc,
+Montblanc,ulta,https://www.ulta.com/shop/fragrance/all,
+Moschino,nordstrom,https://www.nordstrom.com/brands/moschino--6312/beauty/fragrance,
+Moschino,ulta,https://www.ulta.com/shop/fragrance/all,
+Mugler,dillards,https://www.dillards.com/c/beauty-fragrance,
+Mugler,macys,https://www.macys.com/shop/featured/perfume,
+Mugler,nordstrom,https://www.nordstrom.com/brands/mugler--81011086/beauty/fragrance,
+Mugler,sephora,https://www.sephora.com/brand/mugler,
+Mugler,ulta,https://www.ulta.com/shop/fragrance/all,
+Narciso Rodriguez,dillards,https://www.dillards.com/c/beauty-fragrance,
+Narciso Rodriguez,macys,https://www.macys.com/shop/featured/perfume,
+Narciso Rodriguez,nordstrom,https://www.nordstrom.com/brands/narciso-rodriguez--5009/beauty/fragrance,
+Nasomatto,nordstrom,https://www.nordstrom.com/brands/nasomatto--81048200/beauty/fragrance,select
+Nest,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Nest,dillards,https://www.dillards.com/c/beauty-fragrance,
+Nest,macys,https://www.macys.com/shop/featured/perfume,
+Nest,nordstrom,https://www.nordstrom.com/brands/nest-new-york--59220/beauty/fragrance,
+Nest,sephora,https://www.sephora.com/brand/nest,
+Nest,ulta,https://www.ulta.com/shop/fragrance/all,
+Nishane,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Nishane,nordstrom,https://www.nordstrom.com/brands/nishane--81040586/beauty/fragrance,select
+Nishane,ulta,https://www.ulta.com/shop/fragrance/all,select
+Oakcha,ulta,https://www.ulta.com/shop/fragrance/all,select
+Oribe,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Oribe,nordstrom,https://www.nordstrom.com/brands/oribe--36414319/beauty/fragrance,
+Oribe,sephora,https://www.sephora.com/brand/oribe,
+Origins,dillards,https://www.dillards.com/c/beauty-fragrance,
+Origins,macys,https://www.macys.com/shop/featured/perfume,
+Origins,nordstrom,https://www.nordstrom.com/brands/origins--1750/beauty/fragrance,
+Origins,sephora,https://www.sephora.com/brand/origins,
+Origins,ulta,https://www.ulta.com/shop/fragrance/all,
+Orto Parisi,nordstrom,https://www.nordstrom.com/brands/orto-parisi--81048204/beauty/fragrance,select
+Oscar de la Renta,macys,https://www.macys.com/shop/featured/perfume,
+Pacifica,ulta,https://www.ulta.com/shop/fragrance/all,
+Paloma Picasso,macys,https://www.macys.com/shop/featured/perfume,
+Parfums de Marly,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Parfums de Marly,dillards,https://www.dillards.com/c/beauty-fragrance,
+Parfums de Marly,macys,https://www.macys.com/shop/featured/perfume,select
+Parfums de Marly,nordstrom,https://www.nordstrom.com/brands/parfums-de-marly--66485/beauty/fragrance,
+Paris Hilton,macys,https://www.macys.com/shop/featured/perfume,
+Paris Hilton,ulta,https://www.ulta.com/shop/fragrance/all,
+Penhaligon's,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Penhaligon's,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Penhaligon's,macys,https://www.macys.com/shop/featured/perfume,select
+Penhaligon's,nordstrom,https://www.nordstrom.com/brands/penhaligons--22535615/beauty/fragrance,select
+Perry Ellis,macys,https://www.macys.com/shop/featured/perfume,
+Perry Ellis,ulta,https://www.ulta.com/shop/fragrance/all,
+Phlur,nordstrom,https://www.nordstrom.com/brands/phlur--81021460/beauty/fragrance,
+Phlur,sephora,https://www.sephora.com/brand/phlur,
+Prada,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Prada,dillards,https://www.dillards.com/c/beauty-fragrance,
+Prada,macys,https://www.macys.com/shop/featured/perfume,
+Prada,nordstrom,https://www.nordstrom.com/brands/prada--4280/beauty/fragrance,
+Prada,sephora,https://www.sephora.com/brand/prada,
+Prada,ulta,https://www.ulta.com/shop/fragrance/all,
+Rabanne,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Rabanne,dillards,https://www.dillards.com/c/beauty-fragrance,
+Rabanne,macys,https://www.macys.com/shop/featured/perfume,
+Rabanne,nordstrom,https://www.nordstrom.com/brands/rabanne--60560/beauty/fragrance,
+Rabanne,sephora,https://www.sephora.com/brand/paco-rabanne,
+Rabanne,ulta,https://www.ulta.com/shop/fragrance/all,
+Ralph Lauren,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Ralph Lauren,dillards,https://www.dillards.com/c/beauty-fragrance,
+Ralph Lauren,macys,https://www.macys.com/shop/featured/perfume,
+Ralph Lauren,nordstrom,https://www.nordstrom.com/brands/ralph-lauren--4205/beauty/fragrance,
+Ralph Lauren,sephora,https://www.sephora.com/brand/ralph-lauren,
+Ralph Lauren,ulta,https://www.ulta.com/shop/fragrance/all,
+Rare Beauty,sephora,https://www.sephora.com/brand/rare-beauty-by-selena-gomez,
+Rare Beauty,ulta,https://www.ulta.com/shop/fragrance/all,select
+Rayhaan,ulta,https://www.ulta.com/shop/fragrance/all,select
+Roberto Cavalli,nordstrom,https://www.nordstrom.com/brands/roberto-cavalli--3528/beauty/fragrance,select
+Roja Dove,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Roja Dove,nordstrom,https://www.nordstrom.com/brands/roja--81039578/beauty/fragrance,select
+Sabrina Carpenter,ulta,https://www.ulta.com/shop/fragrance/all,
+Salvatore Ferragamo,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Salvatore Ferragamo,nordstrom,https://www.nordstrom.com/brands/ferragamo--2754/beauty/fragrance,
+Shakira,macys,https://www.macys.com/shop/featured/perfume,
+Skylar,nordstrom,https://www.nordstrom.com/brands/skylar--81012578/beauty/fragrance,
+Skylar,sephora,https://www.sephora.com/brand/skylar,
+Snif,ulta,https://www.ulta.com/shop/fragrance/all,
+Sol de Janeiro,macys,https://www.macys.com/shop/featured/perfume,
+Sol de Janeiro,nordstrom,https://www.nordstrom.com/brands/sol-de-janeiro--81025950/beauty/fragrance,
+Sol de Janeiro,sephora,https://www.sephora.com/brand/sol-de-janeiro,
+Sol de Janeiro,ulta,https://www.ulta.com/shop/fragrance/all,
+Swiss Arabian,ulta,https://www.ulta.com/shop/fragrance/all,select
+The 7 Virtues,sephora,https://www.sephora.com/brand/7-virtues,
+Thomas Kosmala,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Thomas Kosmala,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Thomas Kosmala,nordstrom,https://www.nordstrom.com/brands/thomas-kosmala--81046066/beauty/fragrance,select
+Tiziana Terenzi,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Tiziana Terenzi,nordstrom,https://www.nordstrom.com/brands/tiziana-terenzi--10003520/beauty/fragrance,select
+Tom Ford,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Tom Ford,dillards,https://www.dillards.com/c/beauty-fragrance,
+Tom Ford,macys,https://www.macys.com/shop/featured/perfume,
+Tom Ford,nordstrom,https://www.nordstrom.com/brands/tom-ford--9495/beauty/fragrance,
+Tom Ford,sephora,https://www.sephora.com/brand/tom-ford,
+Tom Ford,ulta,https://www.ulta.com/shop/fragrance/all,
+Tory Burch,macys,https://www.macys.com/shop/featured/perfume,
+Tory Burch,nordstrom,https://www.nordstrom.com/brands/tory-burch--9423/beauty/fragrance,
+Tory Burch,ulta,https://www.ulta.com/shop/fragrance/all,
+Valentino,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Valentino,dillards,https://www.dillards.com/c/beauty-fragrance,
+Valentino,macys,https://www.macys.com/shop/featured/perfume,
+Valentino,nordstrom,https://www.nordstrom.com/brands/valentino--7966/beauty/fragrance,
+Valentino,sephora,https://www.sephora.com/brand/valentino,
+Valentino,ulta,https://www.ulta.com/shop/fragrance/all,
+Van Cleef & Arpels,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Van Cleef & Arpels,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Versace,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Versace,dillards,https://www.dillards.com/c/beauty-fragrance,
+Versace,macys,https://www.macys.com/shop/featured/perfume,
+Versace,nordstrom,https://www.nordstrom.com/brands/versace--4550/beauty/fragrance,
+Versace,sephora,https://www.sephora.com/brand/versace,
+Versace,ulta,https://www.ulta.com/shop/fragrance/all,
+Victoria's Secret,victorias_secret,https://stores.victoriassecret.com/,
+Viktor&Rolf,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Viktor&Rolf,dillards,https://www.dillards.com/c/beauty-fragrance,
+Viktor&Rolf,macys,https://www.macys.com/shop/featured/perfume,
+Viktor&Rolf,nordstrom,https://www.nordstrom.com/brands/viktor-rolf--8846/beauty/fragrance,
+Viktor&Rolf,sephora,https://www.sephora.com/brand/viktor-rolf,
+Viktor&Rolf,ulta,https://www.ulta.com/shop/fragrance/all,
+Vilhelm Parfumerie,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Vilhelm Parfumerie,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Vilhelm Parfumerie,nordstrom,https://www.nordstrom.com/brands/vilhelm-parfumerie--81025502/beauty/fragrance,select
+WIDIAN,nordstrom,https://www.nordstrom.com/brands/widian--81043186/beauty/fragrance,select
+Xerjoff,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,select
+Xerjoff,dillards,https://www.dillards.com/c/beauty-fragrance,select
+Xerjoff,nordstrom,https://www.nordstrom.com/brands/xerjoff--81025790/beauty/fragrance,select
+Yves Saint Laurent,bloomingdales,https://www.bloomingdales.com/shop/makeup-perfume-beauty/fragrance?id=14716,
+Yves Saint Laurent,dillards,https://www.dillards.com/c/beauty-fragrance,
+Yves Saint Laurent,macys,https://www.macys.com/shop/featured/perfume,
+Yves Saint Laurent,nordstrom,https://www.nordstrom.com/brands/yves-saint-laurent--3544/beauty/fragrance,
+Yves Saint Laurent,sephora,https://www.sephora.com/brand/yves-saint-laurent,
+Yves Saint Laurent,ulta,https://www.ulta.com/shop/fragrance/all,
+Zara,zara,https://www.zara.com/us/,
+Zimaya,ulta,https://www.ulta.com/shop/fragrance/all,select

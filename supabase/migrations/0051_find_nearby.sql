@@ -70,9 +70,29 @@ create table if not exists public.house_stockists (
   house_slug  text not null,
   retailer    text not null,
   source_url  text not null check (source_url ~ '^https://'),
+  -- 'most': the house is in most of this retailer's stores.
+  -- 'select': only some stores carry it (a niche house, a flagship-only
+  -- counter). The page lists these after the 'most' stores and says
+  -- "Select stores. Call ahead." (spec section 12.1).
+  coverage    text not null default 'most' check (coverage in ('most', 'select')),
   verified_at date not null default current_date,
   primary key (house_slug, retailer)
 );
+
+-- Safe to run over an earlier copy of this file that had no coverage
+-- column: add it, and its check, only if they are missing.
+alter table public.house_stockists
+  add column if not exists coverage text not null default 'most';
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'house_stockists_coverage_check'
+  ) then
+    alter table public.house_stockists
+      add constraint house_stockists_coverage_check check (coverage in ('most', 'select'));
+  end if;
+end $$;
 
 alter table public.house_stockists enable row level security;
 
@@ -110,6 +130,10 @@ create policy "zip_centroids_public_read"
 -- second. 69.0 is miles per degree of latitude; a degree of longitude
 -- shrinks by cos(latitude), floored so the box cannot blow up near a pole.
 -- ---------------------------------------------------------------------------
+-- Dropped first because the return columns changed (coverage was added),
+-- and Postgres will not replace a function with a different return type.
+drop function if exists public.stores_near(text, double precision, double precision, double precision, int);
+
 create or replace function public.stores_near(
   p_house_slug text,
   p_lat        double precision,
@@ -128,18 +152,19 @@ returns table (
   lat         double precision,
   lng         double precision,
   phone       text,
-  miles       double precision
+  miles       double precision,
+  coverage    text
 )
 language sql
 stable
 as $$
   with carried as (
-    select hs.retailer
+    select hs.retailer, hs.coverage
     from public.house_stockists hs
     where hs.house_slug = public.house_slug(p_house_slug)
   ),
   boxed as (
-    select s.*
+    select s.*, c.coverage
     from public.stores s
     join carried c on c.retailer = s.retailer
     where s.lat between p_lat - (p_max_miles / 69.0) and p_lat + (p_max_miles / 69.0)
@@ -156,10 +181,12 @@ as $$
     from boxed b
   )
   select m.id, m.retailer, m.name, m.address, m.city, m.state, m.postal_code,
-         m.lat, m.lng, m.phone, m.miles
+         m.lat, m.lng, m.phone, m.miles, m.coverage
   from measured m
   where m.miles <= p_max_miles
-  order by m.miles asc, m.id asc
+  -- Stores we are confident about first, closest first; "select" stores
+  -- after them. A sure thing further away beats a maybe next door.
+  order by (m.coverage = 'select') asc, m.miles asc, m.id asc
   limit greatest(1, least(p_limit, 50));
 $$;
 
@@ -218,8 +245,9 @@ begin
   -- "where true": Supabase rejects an unqualified delete.
   delete from public.house_stockists where true;
 
-  insert into public.house_stockists (house_slug, retailer, source_url)
-  select r->>'house_slug', r->>'retailer', r->>'source_url'
+  insert into public.house_stockists (house_slug, retailer, source_url, coverage)
+  select r->>'house_slug', r->>'retailer', r->>'source_url',
+         coalesce(nullif(r->>'coverage', ''), 'most')
   from jsonb_array_elements(p_rows) as r;
 
   get diagnostics n = row_count;
@@ -237,6 +265,9 @@ grant execute on function public.replace_house_stockists(jsonb) to service_role;
 --
 -- Houses with at least one stockist, and rows in total:
 -- select count(distinct house_slug) as houses, count(*) as rows from public.house_stockists;
+--
+-- Rows by coverage:
+-- select coverage, count(*) from public.house_stockists group by coverage;
 --
 -- ZIP codes loaded (expect about 33,000):
 -- select count(*) from public.zip_centroids;

@@ -14,9 +14,9 @@ import {
   parseCell,
   toCell,
 } from "../lib/stores/geo";
-import { destinationText, directionsUrl, stockLink } from "../lib/stores/links";
+import { destinationText, directionsUrl, moreShopsUrl, stockLink, telUrl } from "../lib/stores/links";
 import { RETAILERS, retailerByKey, retailerNameKey } from "../lib/stores/retailers";
-import { parseCsv, storeFromFeature } from "../lib/stores/import";
+import { parseCoverage, parseCsv, storeFromFeature, tidyCase } from "../lib/stores/import";
 
 let pass = 0;
 function ok(name: string) {
@@ -118,6 +118,7 @@ const SANTA_ANA = { lat: 33.7455, lng: -117.8677 };
   assert.equal(new Set(keys).size, keys.length);
   for (const r of RETAILERS) {
     assert.match(r.key, /^[a-z0-9_]+$/);
+    if (!r.search) continue;
     const url = r.search("Dior Sauvage & Co");
     assert.ok(url.startsWith("https://"), r.key);
     assert.ok(url.includes("Dior%20Sauvage%20%26%20Co"), `${r.key} must encode the query`);
@@ -245,6 +246,101 @@ const STORE = {
   ]);
   assert.deepEqual(parseCsv('a,"say ""hi""",c'), [["a", 'say "hi"', "c"]]);
   ok("CSV: quotes, commas in quotes, blank lines, CRLF");
+}
+
+{
+  // A brand's own stores have no confirmed site search: no Check stock link
+  // unless we hold an offer there.
+  const base = { fragranceId: "abc-123", house: "Lush", fragranceName: "Dirty" };
+  assert.equal(retailerByKey("lush")?.search, undefined);
+  assert.equal(stockLink({ ...base, retailer: "lush", offerRetailers: [] }), null);
+  assert.deepEqual(stockLink({ ...base, retailer: "lush", offerRetailers: ["Lush"] }), {
+    url: "/api/buy/abc-123?retailer=Lush",
+    affiliate: true,
+  });
+  ok("no confirmed search link means no Check stock button");
+}
+
+{
+  // One All The Places file, two brands: only the one the entry names.
+  const anf = retailerByKey("abercrombie_and_fitch")!;
+  const f = (brand: string) => ({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [-117.8893, 33.6914] },
+    properties: {
+      ref: "10",
+      brand,
+      "addr:street_address": "3333 Bristol St",
+      "addr:city": "Costa Mesa",
+      "addr:state": "CA",
+      "addr:country": "US",
+    },
+  });
+  assert.equal(storeFromFeature(f("Abercrombie & Fitch"), anf)?.city, "Costa Mesa");
+  assert.equal(storeFromFeature(f("Abercrombie Kids"), anf), null);
+  ok("brand filter drops the other brand in a shared file");
+}
+
+{
+  assert.equal(tidyCase("COSTA MESA"), "Costa Mesa");
+  assert.equal(tidyCase("912 BRANDON TOWN CENTER MALL"), "912 Brandon Town Center Mall");
+  assert.equal(tidyCase("3393 PEACHTREE ROAD NE"), "3393 Peachtree Road NE");
+  assert.equal(tidyCase("WINSTON-SALEM"), "Winston-Salem");
+  // Already cased text is left alone.
+  assert.equal(tidyCase("McLean"), "McLean");
+  assert.equal(tidyCase("South Coast Plaza"), "South Coast Plaza");
+  assert.equal(tidyCase(null), null);
+  ok("shouted addresses are title-cased, cased ones untouched");
+}
+
+{
+  // Bloomingdale's file also lists its outlets and in-store restaurants.
+  const b = retailerByKey("bloomingdales")!;
+  const f = (name: string) => ({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: [-117.8893, 33.6914] },
+    properties: {
+      ref: name,
+      name,
+      "addr:street_address": "3333 Bristol St",
+      "addr:city": "Costa Mesa",
+      "addr:state": "CA",
+      "addr:country": "US",
+    },
+  });
+  assert.equal(storeFromFeature(f("Bloomingdale's"), b)?.city, "Costa Mesa");
+  assert.equal(storeFromFeature(f("Bloomingdale's Outlet"), b), null);
+  assert.equal(storeFromFeature(f("Forty Carrots"), b), null);
+  assert.equal(retailerByKey("aesop"), null);
+  ok("name filter keeps the store, drops its outlet and restaurant");
+}
+
+{
+  assert.equal(parseCoverage(undefined), "most");
+  assert.equal(parseCoverage(""), "most");
+  assert.equal(parseCoverage(" Most "), "most");
+  assert.equal(parseCoverage("select"), "select");
+  assert.equal(parseCoverage("some"), null);
+  ok("coverage column: blank or most, select, anything else rejected");
+}
+
+{
+  assert.equal(telUrl("+1 714-241-9800"), "tel:+17142419800");
+  assert.equal(telUrl("(714) 241-9800"), "tel:7142419800");
+  assert.equal(telUrl(null), null);
+  assert.equal(telUrl("n/a"), null);
+  ok("tel links");
+}
+
+{
+  assert.equal(moreShopsUrl(null, "ios"), "https://maps.apple.com/?q=perfume%20store%20near%20me");
+  assert.equal(
+    moreShopsUrl("92626", "other"),
+    "https://www.google.com/maps/search/?api=1&query=perfume%20store%20near%2092626",
+  );
+  // The promise in spec 12.3: no coordinates in the link.
+  assert.doesNotMatch(moreShopsUrl(null, "other"), /-?\d+\.\d+/);
+  ok("more shops link: near me or the ZIP, never coordinates");
 }
 
 console.log(`\n${pass} passed`);

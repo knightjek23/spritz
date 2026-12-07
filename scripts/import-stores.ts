@@ -3,6 +3,12 @@
 //   npm run import:stores -- --write       replace each retailer's stores
 //   npm run import:stores -- --write --only=sephora
 //   npm run import:stores -- --write --force     accept a large drop on purpose
+//   npm run import:stores -- --write --only=macys --run=2026-09-12-13-32-21
+//                                                 use one named weekly build
+//
+// --run exists because a collector can have a bad week. Macy's file held
+// 397 US stores on 2026-09-12 and between 0 and 282 in the builds after
+// it. Build ids are listed at https://data.alltheplaces.xyz/runs/history.json.
 //
 // Source: All The Places (https://www.alltheplaces.xyz), which publishes
 // store locations per chain under a CC0 waiver. We download its published
@@ -29,10 +35,13 @@ import { flag, option, serviceClient } from "./lib-env";
 const WRITE = flag("write");
 const FORCE = flag("force");
 const ONLY = option("only");
+const RUN = option("run");
 const MAX_DROP = 0.2;
 
 async function download(spider: string): Promise<unknown[]> {
-  const url = `https://data.alltheplaces.xyz/runs/latest/output/${spider}.geojson`;
+  const url = RUN
+    ? `https://alltheplaces-data.openaddresses.io/runs/${RUN}/output/${spider}.geojson`
+    : `https://data.alltheplaces.xyz/runs/latest/output/${spider}.geojson`;
   const res = await fetch(url, { redirect: "follow" });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   let buf = Buffer.from(await res.arrayBuffer());
@@ -71,6 +80,7 @@ async function main() {
   }
 
   console.log(WRITE ? "Writing stores.\n" : "Dry run. Nothing is written. Add --write to import.\n");
+  if (RUN) console.log(`Using build ${RUN} instead of the latest.\n`);
   console.log("retailer         in file  usable  on file  result");
 
   const refused: string[] = [];

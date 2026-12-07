@@ -32,7 +32,8 @@ const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
  *  DATA_FORMAT.md.
  *
  *  Dropped: no point, no street address or city, no id, marked closed
- *  (`end_date`), or outside the US (v1 is US only). */
+ *  (`end_date`), a different brand from the one the retailer entry asks
+ *  for, or outside the US (v1 is US only). */
 export function storeFromFeature(feature: unknown, retailer: Retailer): StoreRow | null {
   const f = feature as {
     geometry?: { type?: string; coordinates?: unknown } | null;
@@ -41,6 +42,10 @@ export function storeFromFeature(feature: unknown, retailer: Retailer): StoreRow
   const p = f?.properties;
   if (!p) return null;
   if (text(p.end_date)) return null;
+  // A collector that publishes several brands in one file: keep only ours.
+  if (retailer.brand && text(p.brand).toLowerCase() !== retailer.brand.toLowerCase()) return null;
+  // A collector that also lists outlets and in-store restaurants.
+  if (retailer.nameIs && text(p.name).toLowerCase() !== retailer.nameIs.toLowerCase()) return null;
 
   const coords = f?.geometry?.type === "Point" ? f.geometry.coordinates : null;
   if (!Array.isArray(coords) || coords.length < 2) return null;
@@ -64,9 +69,9 @@ export function storeFromFeature(feature: unknown, retailer: Retailer): StoreRow
   if (!address || !city || !ref) return null;
 
   return {
-    name: branchName(p, retailer),
-    address,
-    city,
+    name: tidyCase(branchName(p, retailer)),
+    address: tidyCase(address)!,
+    city: tidyCase(city)!,
     state: text(p["addr:state"]) || null,
     postal_code: text(p["addr:postcode"]) || null,
     country: "US",
@@ -76,6 +81,25 @@ export function storeFromFeature(feature: unknown, retailer: Retailer): StoreRow
     source: "alltheplaces",
     source_ref: `${retailer.spider}:${ref}`,
   };
+}
+
+const KEEP_UPPER = new Set(["NE", "NW", "SE", "SW", "US", "II", "III", "IV"]);
+
+/** Some sources shout ("COSTA MESA", "912 BRANDON TOWN CENTER MALL").
+ *  Title-case a value only when it has no lower-case letters at all, so
+ *  properly cased text ("McLean", "DeKalb") is never touched. */
+export function tidyCase(value: string | null): string | null {
+  // Needs a run of four capitals: a short code on its own ("SCP", "NYC")
+  // is an abbreviation, not shouting.
+  if (!value || /[a-z]/.test(value) || !/[A-Z]{4}/.test(value)) return value;
+  return value
+    .split(/(\s+|-|\/)/)
+    .map((word) =>
+      KEEP_UPPER.has(word) || !/[A-Z]/.test(word)
+        ? word
+        : word.charAt(0) + word.slice(1).toLowerCase(),
+    )
+    .join("");
 }
 
 /** The part of a store's name that tells it apart from the chain's other
@@ -134,4 +158,15 @@ export function parseCsv(input: string): string[][] {
   }
   if (field !== "" || row.length > 0) endRow();
   return rows;
+}
+
+export type Coverage = "most" | "select";
+
+/** The optional fourth CSV column. Blank means "most". Anything else that
+ *  is not "most" or "select" is an error the importer reports. */
+export function parseCoverage(raw: string | undefined): Coverage | null {
+  const v = (raw ?? "").trim().toLowerCase();
+  if (v === "" || v === "most") return "most";
+  if (v === "select") return "select";
+  return null;
 }

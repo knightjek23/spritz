@@ -31,7 +31,7 @@ import {
   isZip,
   type Point,
 } from "@/lib/stores/geo";
-import { directionsUrl, stockLink } from "@/lib/stores/links";
+import { directionsUrl, moreShopsUrl, stockLink, telUrl } from "@/lib/stores/links";
 import { retailerByKey } from "@/lib/stores/retailers";
 import type { NearbyResponse, NearbyStore } from "@/lib/stores/types";
 
@@ -92,6 +92,12 @@ export function FindNearby({
   const [zip, setZip] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [slow, setSlow] = useState(false);
+  // What the last finished search used, for "More fragrance shops nearby":
+  // a ZIP search names the ZIP, a location search says "near me".
+  const [lastSearch, setLastSearch] = useState<{ method: "geo" | "zip"; zip: string | null }>({
+    method: "geo",
+    zip: null,
+  });
   // Read after mount so the server render and the first client render agree.
   const [native, setNative] = useState(false);
   const opened = useRef(false);
@@ -169,13 +175,19 @@ export function FindNearby({
     const sorted = data.stores
       .map((s) => ({ ...s, miles: exact ? haversineMiles(exact, s) : s.miles }))
       .filter((s) => s.miles <= MAX_MILES)
-      .sort((a, b) => a.miles - b.miles)
+      // Stores we are confident about first, closest first. "Select"
+      // stores (only some carry the house) follow, closest first.
+      .sort(
+        (a, b) =>
+          Number(a.coverage === "select") - Number(b.coverage === "select") || a.miles - b.miles,
+      )
       .slice(0, MAX_ROWS);
 
     if (slowTimer.current) clearTimeout(slowTimer.current);
     setStores(sorted);
     setPhase("results");
     writeSaved(method === "zip" && "zip" in body ? { zip: body.zip } : { geo: true });
+    setLastSearch({ method, zip: "zip" in body ? body.zip : null });
     track("nearby_searched", {
       method,
       result_count: sorted.length,
@@ -240,6 +252,25 @@ export function FindNearby({
 
   const visible = showAll ? stores : stores.slice(0, FIRST_ROWS);
   const ios = isIos();
+  // Shown under any finished search, including one that found nothing,
+  // which is where it helps most.
+  const moreShops = (
+    <div className="mt-2">
+      <a
+        href={moreShopsUrl(lastSearch.zip, ios ? "ios" : "other")}
+        onClick={() => track("nearby_more_shops_clicked", { method: lastSearch.method })}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-no-longpress
+        className={textButton}
+      >
+        More fragrance shops nearby
+      </a>
+      <p className="text-xs text-slate">
+        Opens your maps app. These shops may not carry {house}.
+      </p>
+    </div>
+  );
 
   return (
     <section className="mb-6 border-y border-ink/10">
@@ -337,14 +368,19 @@ export function FindNearby({
             </div>
 
             {stores.length === 0 ? (
-              <p role="status" className="text-sm text-ink">
-                No stores within {MAX_MILES} miles carry {house}. You can still buy it online.
-              </p>
+              <>
+                <p role="status" className="text-sm text-ink">
+                  No stores within {MAX_MILES} miles carry {house}. You can still buy it online.
+                </p>
+                {moreShops}
+              </>
             ) : (
               <>
                 <ul className="divide-y divide-ink/10">
                   {visible.map((s) => {
                     const retailer = retailerByKey(s.retailer);
+                    const select = s.coverage === "select";
+                    const tel = select ? telUrl(s.phone) : null;
                     const stock = stockLink({
                       retailer: s.retailer,
                       fragranceId,
@@ -366,6 +402,7 @@ export function FindNearby({
                         <p className="text-sm text-slate">
                           {s.address}, {s.city}
                         </p>
+                        {select && <p className="text-sm text-slate">Select stores. Call ahead.</p>}
                         <div className="flex gap-6">
                           <a
                             href={directionsUrl(s, ios ? "ios" : "other")}
@@ -400,6 +437,16 @@ export function FindNearby({
                               Check stock
                             </a>
                           )}
+                          {tel && (
+                            <a
+                              href={tel}
+                              onClick={() => track("nearby_call_clicked", { retailer: s.retailer })}
+                              data-no-longpress
+                              className={textButton}
+                            >
+                              Call
+                            </a>
+                          )}
                         </div>
                       </li>
                     );
@@ -414,6 +461,7 @@ export function FindNearby({
                   These stores carry {house}. Not every store has every bottle, so check stock
                   before you go.
                 </p>
+                {moreShops}
               </>
             )}
           </div>

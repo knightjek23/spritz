@@ -2,10 +2,13 @@
 //   npm run import:stockists                dry run, prints what it would do
 //   npm run import:stockists -- --write     replace house_stockists with the file
 //
-// Reads data/house-stockists.csv: house,retailer,source_url
+// Reads data/house-stockists.csv: house,retailer,source_url,coverage
 //   house       the house as it is named in the catalog ("Dior")
 //   retailer    a key from lib/stores/retailers.ts ("sephora")
 //   source_url  the page that shows this retailer carries the house
+//   coverage    blank or "most" when most of the retailer's stores carry
+//               the house; "select" when only some do (the page then says
+//               "Select stores. Call ahead." and lists the store last)
 //
 // The file is the whole truth: --write replaces the table with it in one
 // transaction, so removing a line removes the stockist.
@@ -19,7 +22,7 @@
 
 import fs from "node:fs";
 import { houseSlug } from "../lib/slugs";
-import { parseCsv } from "../lib/stores/import";
+import { parseCoverage, parseCsv, type Coverage } from "../lib/stores/import";
 import { retailerByKey } from "../lib/stores/retailers";
 import { flag, serviceClient } from "./lib-env";
 
@@ -32,8 +35,9 @@ async function main() {
     process.exit(1);
   }
   const [header, ...lines] = parseCsv(fs.readFileSync(FILE, "utf8"));
-  if (header?.join(",").toLowerCase() !== "house,retailer,source_url") {
-    console.error(`${FILE} must start with the header: house,retailer,source_url`);
+  const head = header?.join(",").toLowerCase();
+  if (head !== "house,retailer,source_url" && head !== "house,retailer,source_url,coverage") {
+    console.error(`${FILE} must start with the header: house,retailer,source_url,coverage`);
     process.exit(1);
   }
 
@@ -46,10 +50,15 @@ async function main() {
   const catalog = new Set((houses ?? []).map((h: { slug: string }) => h.slug));
 
   const problems: string[] = [];
-  const rows = new Map<string, { house_slug: string; retailer: string; source_url: string }>();
+  const rows = new Map<
+    string,
+    { house_slug: string; retailer: string; source_url: string; coverage: Coverage }
+  >();
   lines.forEach((cols, i) => {
     const line = i + 2;
-    const [house = "", retailer = "", source = ""] = cols;
+    const [house = "", retailer = "", source = "", coverageRaw = ""] = cols;
+    const coverage = parseCoverage(coverageRaw);
+    if (!coverage) problems.push(`line ${line}: coverage must be blank, "most" or "select"`);
     const slug = houseSlug(house);
     if (!slug) problems.push(`line ${line}: no house`);
     else if (!catalog.has(slug)) problems.push(`line ${line}: "${house}" matches no house in the catalog`);
@@ -57,12 +66,15 @@ async function main() {
     if (!/^https:\/\/\S+$/.test(source)) problems.push(`line ${line}: source_url must be an https link`);
     const key = `${slug}|${retailer}`;
     if (rows.has(key)) problems.push(`line ${line}: "${house}" at ${retailer} is listed twice`);
-    rows.set(key, { house_slug: slug, retailer, source_url: source });
+    rows.set(key, { house_slug: slug, retailer, source_url: source, coverage: coverage ?? "most" });
   });
 
   const list = [...rows.values()];
   const houseCount = new Set(list.map((r) => r.house_slug)).size;
-  console.log(`${lines.length} lines: ${list.length} stockist rows across ${houseCount} houses.`);
+  const selectCount = list.filter((r) => r.coverage === "select").length;
+  console.log(
+    `${lines.length} lines: ${list.length} stockist rows across ${houseCount} houses (${selectCount} marked select).`,
+  );
 
   const perRetailer = new Map<string, number>();
   for (const r of list) perRetailer.set(r.retailer, (perRetailer.get(r.retailer) ?? 0) + 1);

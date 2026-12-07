@@ -506,3 +506,22 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
   - **Hidden without data:** a house with no stockist rows shows no section, so the code can ship before the data.
 - **Spec:** `docs/superpowers/specs/2026-12-06-find-nearby-design.md`. Plan: `docs/superpowers/plans/2026-12-06-find-nearby.md`. Migration `0051_find_nearby.sql`.
 - **As built:** the lookup is a POST with a JSON body rather than a cached GET, so the cell and ZIP never sit in a request URL or an access log. First stockist list covers Nordstrom and Ulta only (68 houses); the other eight retailers have stores but no stockist rows until each has a source. See spec section 11.
+
+## D43 — Find it nearby: select stores, brand-owned stores, more shops link
+
+- **Date:** 2026-12-07
+- **Slice:** post-launch (web only, no native build)
+- **Tier:** 1
+- **Choice:**
+  - **Select stores:** a stockist row is `most` or `select`. Select stores list after the confident ones and say "Select stores. Call ahead.", with a Call button when a phone number is on file.
+  - **Brand-owned stores:** Bath & Body Works, Zara, Victoria's Secret, Lush, Abercrombie & Fitch, Hollister and Aesop map to their own stores.
+  - **More fragrance shops nearby:** a link that opens the maps app searching for perfume stores, shown under any finished search including an empty one. No data, no API, no coordinates in the link.
+  - **Stockists:** six retailers now have rows (Sephora, Ulta, Macy's, Nordstrom, Bloomingdale's, Dillard's), read from each retailer's own fragrance brand list and matched to catalog house names.
+- **Decided by:** Josh (approved the three recommendations and then spec section 12 in chat 2026-12-07)
+- **Why each part:**
+  - **Select rather than leaving rows out:** 124 verified rows are for houses only some stores carry. Left out, niche houses get no answer; unlabelled, the page overclaims.
+  - **Confident stores first:** a sure thing further away is a better first answer than a maybe next door.
+  - **A link for independents:** no open dataset knows what an independent shop carries, so the page hands off to the maps app and says the shops may not carry the house.
+  - **Not included:** luxury boutiques (not every one stocks fragrance), off-price and warehouse stores (stock changes weekly), Saks, Belk, Neiman Marcus and Von Maur (no stockist source yet).
+- **Spec:** `docs/superpowers/specs/2026-12-06-find-nearby-design.md` section 12. Migration `0051_find_nearby.sql`, edited in place before first apply.
+

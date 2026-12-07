@@ -4,6 +4,9 @@
 // and the importers can all read it. Adding a retailer is: one entry here,
 // an import run, and stockist rows that point at its key.
 //
+// A brand's own stores (Lush, Zara) are retailers here too: the house maps
+// to its own shops with one stockist row, no research needed.
+//
 // `spider` is the All The Places collector that publishes the retailer's
 // store list (https://data.alltheplaces.xyz/runs/latest/output/<spider>.geojson).
 // `search` is the retailer's own site search, used for "Check stock" when
@@ -15,7 +18,18 @@ export interface Retailer {
   /** Name shown on the store row. */
   name: string;
   spider: string;
-  search: (query: string) => string;
+  /** Site search for "Check stock". Left out when the retailer's search
+   *  link has not been confirmed: the row then shows Directions only,
+   *  never a guessed link. */
+  search?: (query: string) => string;
+  /** Keep only features with this `brand` in the All The Places file. For
+   *  collectors that publish several brands in one file (Abercrombie &
+   *  Fitch ships with Abercrombie Kids). */
+  brand?: string;
+  /** Keep only features whose `name` is exactly this. For collectors that
+   *  also list things inside or beside the store: Bloomingdale's file
+   *  carries its outlets and in-store restaurants. */
+  nameIs?: string;
 }
 
 const q = (s: string) => encodeURIComponent(s);
@@ -49,6 +63,7 @@ export const RETAILERS: Retailer[] = [
     key: "bloomingdales",
     name: "Bloomingdale's",
     spider: "bloomingdales_us",
+    nameIs: "Bloomingdale's",
     search: (s) => `https://www.bloomingdales.com/shop/search?keyword=${q(s)}`,
   },
   {
@@ -81,6 +96,23 @@ export const RETAILERS: Retailer[] = [
     spider: "von_maur_us",
     search: (s) => `https://www.vonmaur.com/Results.aspx?md=s&search=${q(s)}`,
   },
+
+  // Brand-owned stores (spec section 12.2). No `search` yet: none of these
+  // site-search links has been confirmed to return results.
+  { key: "bath_and_body_works", name: "Bath & Body Works", spider: "bath_and_body_works_us" },
+  { key: "zara", name: "Zara", spider: "zara" },
+  { key: "victorias_secret", name: "Victoria's Secret", spider: "victorias_secret" },
+  { key: "lush", name: "Lush", spider: "lush" },
+  {
+    key: "abercrombie_and_fitch",
+    name: "Abercrombie & Fitch",
+    spider: "abercrombie_and_fitch",
+    brand: "Abercrombie & Fitch",
+  },
+  { key: "hollister", name: "Hollister", spider: "hollister" },
+  // Aesop's own stores are not here: the All The Places file for them has
+  // been empty in every recent build. Aesop is still found through the
+  // department stores that carry it.
 ];
 
 const BY_KEY = new Map(RETAILERS.map((r) => [r.key, r]));

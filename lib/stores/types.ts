@@ -13,6 +13,9 @@ export interface NearbyStore {
   phone: string | null;
   /** Miles from the search point (cell centre or ZIP centre). */
   miles: number;
+  /** "most": the house is in most of this retailer's stores. "select":
+   *  only some of them, so the row says to call ahead. */
+  coverage: "most" | "select";
 }
 
 export interface NearbyResponse {

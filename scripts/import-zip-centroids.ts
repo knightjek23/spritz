@@ -8,8 +8,9 @@
 //   https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html
 // Download the zip, unzip it, and pass the path to the .txt inside.
 //
-// It is tab separated with a header row; the columns used are GEOID (the
-// ZIP), INTPTLAT and INTPTLONG. A few ZIP codes are post-office-only and
+// It has a header row and is tab or pipe separated depending on the year
+// (the script handles both); the columns used are GEOID (the ZIP),
+// INTPTLAT and INTPTLONG. A few ZIP codes are post-office-only and
 // are not in this file. Those get the "ZIP code didn't match" message in
 // the app, which is the honest answer.
 //
@@ -30,7 +31,10 @@ async function main() {
   }
 
   const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter((l) => l.trim());
-  const header = lines[0].split("\t").map((h) => h.trim().toUpperCase());
+  // Census has published this file both tab separated (through 2024) and
+  // pipe separated (newer years). Take whichever the header row uses.
+  const sep = lines[0].includes("|") ? "|" : "\t";
+  const header = lines[0].split(sep).map((h) => h.trim().toUpperCase());
   const iZip = header.indexOf("GEOID");
   const iLat = header.indexOf("INTPTLAT");
   const iLng = header.indexOf("INTPTLONG");
@@ -42,7 +46,7 @@ async function main() {
   const rows: Array<{ zip: string; lat: number; lng: number }> = [];
   let skipped = 0;
   for (const line of lines.slice(1)) {
-    const cols = line.split("\t").map((c) => c.trim());
+    const cols = line.split(sep).map((c) => c.trim());
     const zip = cols[iZip];
     const lat = Number(cols[iLat]);
     const lng = Number(cols[iLng]);

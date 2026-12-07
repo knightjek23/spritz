@@ -665,12 +665,14 @@ export type Database = {
           house_slug: string;
           retailer: string;
           source_url: string;
+          coverage: "most" | "select";
           verified_at: string;
         };
         Insert: {
           house_slug: string;
           retailer: string;
           source_url: string;
+          coverage?: "most" | "select";
           verified_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["house_stockists"]["Insert"]>;
@@ -706,6 +708,7 @@ export type Database = {
           lng: number;
           phone: string | null;
           miles: number;
+          coverage: "most" | "select";
         }>;
       };
       replace_retailer_stores: {
