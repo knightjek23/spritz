@@ -50,8 +50,8 @@ export function generateMetadata({ searchParams }: { searchParams: SearchParams 
 
 const STEPS = [
   {
-    title: "Search or scan any fragrance",
-    body: "Type a name, or point your camera at the bottle.",
+    title: "Search any fragrance",
+    body: "Type a name and open its full profile.",
   },
   {
     title: "See what's in it",
@@ -108,7 +108,7 @@ export default function DownloadPage({ searchParams }: { searchParams: SearchPar
             {primary.label}
           </StoreButton>
           <p className="mt-2 text-center text-small text-slate">
-            Free to scan and save. No card needed.
+            Free to search and save. No card needed.
           </p>
         </div>
       </section>

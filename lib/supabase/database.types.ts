@@ -622,9 +622,98 @@ export type Database = {
           },
         ];
       };
+      // Find it nearby (migration 0051).
+      stores: {
+        Row: {
+          id: string;
+          retailer: string;
+          name: string | null;
+          address: string;
+          city: string;
+          state: string | null;
+          postal_code: string | null;
+          country: string;
+          lat: number;
+          lng: number;
+          phone: string | null;
+          source: string;
+          source_ref: string;
+          updated_at: string;
+        };
+        Insert: {
+          retailer: string;
+          name?: string | null;
+          address: string;
+          city: string;
+          state?: string | null;
+          postal_code?: string | null;
+          country?: string;
+          lat: number;
+          lng: number;
+          phone?: string | null;
+          source: string;
+          source_ref: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["stores"]["Insert"]>;
+        Relationships: [];
+      };
+      house_stockists: {
+        Row: {
+          house_slug: string;
+          retailer: string;
+          source_url: string;
+          verified_at: string;
+        };
+        Insert: {
+          house_slug: string;
+          retailer: string;
+          source_url: string;
+          verified_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["house_stockists"]["Insert"]>;
+        Relationships: [];
+      };
+      zip_centroids: {
+        Row: { zip: string; lat: number; lng: number };
+        Insert: { zip: string; lat: number; lng: number };
+        Update: Partial<Database["public"]["Tables"]["zip_centroids"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
+      // Find it nearby (migration 0051).
+      stores_near: {
+        Args: {
+          p_house_slug: string;
+          p_lat: number;
+          p_lng: number;
+          p_max_miles?: number;
+          p_limit?: number;
+        };
+        Returns: Array<{
+          id: string;
+          retailer: string;
+          name: string | null;
+          address: string;
+          city: string;
+          state: string | null;
+          postal_code: string | null;
+          lat: number;
+          lng: number;
+          phone: string | null;
+          miles: number;
+        }>;
+      };
+      replace_retailer_stores: {
+        Args: { p_retailer: string; p_rows: unknown };
+        Returns: number;
+      };
+      replace_house_stockists: {
+        Args: { p_rows: unknown };
+        Returns: number;
+      };
       // Save money, smell great (migration 0050).
       list_affordable_fragrances: {
         Args: { p_max_price?: number; p_limit?: number; p_min_price?: number };

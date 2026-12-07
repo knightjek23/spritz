@@ -20,6 +20,7 @@
 
 import { NextResponse } from "next/server";
 import { runHourly } from "@/lib/push-campaigns";
+import { runEmailLifecycle } from "@/lib/email/lifecycle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,13 +38,28 @@ export async function GET(req: Request) {
   const dryRun = params.get("dry") === "1";
   const atRaw = params.get("at");
   const at = dryRun && atRaw && !Number.isNaN(Date.parse(atRaw)) ? new Date(atRaw) : undefined;
+  // Pushes, then the lifecycle emails (lib/email/lifecycle.ts) on the same
+  // hourly beat. Independent: a failure in one never stops the other, and
+  // ?user / ?dry / ?at apply to both.
+  let push: object;
+  let pushFailed = false;
   try {
-    const result = await runHourly({ onlyUserId: only, dryRun, now: at });
-    console.log("[cron/push-hourly]", JSON.stringify(result));
-    return NextResponse.json(result);
+    push = await runHourly({ onlyUserId: only, dryRun, now: at });
+    console.log("[cron/push-hourly]", JSON.stringify(push));
   } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    console.error("[cron/push-hourly] failed", msg);
-    return NextResponse.json({ error: msg }, { status: 500 });
+    pushFailed = true;
+    push = { error: e instanceof Error ? e.message : String(e) };
+    console.error("[cron/push-hourly] push failed", push);
   }
+  let email: object;
+  let emailFailed = false;
+  try {
+    email = await runEmailLifecycle({ onlyUserId: only, dryRun, now: at });
+    console.log("[cron/push-hourly] email", JSON.stringify(email));
+  } catch (e) {
+    emailFailed = true;
+    email = { error: e instanceof Error ? e.message : String(e) };
+    console.error("[cron/push-hourly] email failed", email);
+  }
+  return NextResponse.json({ ...push, email }, { status: pushFailed || emailFailed ? 500 : 200 });
 }

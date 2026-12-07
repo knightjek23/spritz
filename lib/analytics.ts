@@ -27,10 +27,22 @@ export type AnalyticsEvent =
   // A Buy tap on a retailer link (lib/buy-tap.ts). Not the Pro checkout,
   // which is purchase_started.
   | "buy_clicked"
+  // The Buy button scrolled into view on a fragrance page. Props:
+  // { fragrance_id, retailer, price_shown, offer_count }.
+  | "buy_cta_viewed"
   // A notification tap opened the app (D40). Props: { campaign }.
   | "push_opened"
   // The check-in / shelf-add notification offers (D40). Props: { offer, answer }.
-  | "push_offer_answered";
+  | "push_offer_answered"
+  // Find it nearby (D42). No coordinates or ZIP codes in any property.
+  // nearby_opened { fragrance_id, house }
+  // nearby_searched { method: "geo" | "zip", result_count, nearest }
+  // nearby_directions_clicked { retailer }
+  // nearby_stock_clicked { retailer, affiliate }
+  | "nearby_opened"
+  | "nearby_searched"
+  | "nearby_directions_clicked"
+  | "nearby_stock_clicked";
 
 export function track(event: AnalyticsEvent, props: Record<string, unknown> = {}) {
   ph()?.capture(event, props);

@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": ["next-env.d.ts", "types/**/*.d.ts", "lib/analytics.ts", "lib/native/store-prices.ts", "app/pricing/page.tsx", "components/trial-cta.tsx", "components/pro-intro-sheet.tsx"]
+}

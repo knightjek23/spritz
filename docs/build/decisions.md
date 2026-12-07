@@ -486,3 +486,23 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
   - **A list shows what it has:** the View all card appears only when the list is longer than the row, with the real count. The weekly feed rows ("Most searched this week") hold 7 entries today and stay that length until the collector is extended, which is a separate job.
   - **One write for the Top 5:** `set_collection_top5` rewrites the whole order in one transaction, so it cannot half-save.
 - **Spec:** `docs/superpowers/specs/2026-12-05-top5-save-money-view-all-design.md`. Migration `0050_top5_and_save_money.sql`.
+
+## D42 — Find it nearby (stores that carry the house)
+
+- **Date:** 2026-12-06
+- **Slice:** post-launch (web only, no native build)
+- **Tier:** 1
+- **Choice:**
+  - **What it is:** a collapsed "Find it nearby" row on the fragrance page, under the action row. Location or ZIP in, the closest stores that carry the house out, with directions and a "Check stock" link to the retailer.
+  - **Store data:** our own `stores` table, seeded from All The Places (CC0) and refreshed monthly. Not Google Places.
+  - **Plan:** free, signed-out included.
+  - **Houses:** top 100 by popularity first, every stockist row backed by a source URL, reviewed by Josh as a CSV before import.
+  - **Native apps:** ZIP entry only until the next native build adds the location permission.
+- **Decided by:** Josh (approved the design in chat 2026-12-06)
+- **Why each part:**
+  - **No in-stock claim:** Sephora and Ulta publish no stock API, and the sources that do expose stock are scrapes. The retailer's page stays the authority.
+  - **Own table over Google Places:** Google allows storing only the place ID, so nothing can be cached, and each lookup costs 3 to 5 billable calls. The own table costs nothing per lookup. Known trade: All The Places reads retailers' public store locator pages, so it is open data rather than a licence from each retailer.
+  - **Coarse location:** the browser rounds to a cell of about 2 km before calling the route and sorts by exact distance on the device. Nothing is logged or stored.
+  - **Hidden without data:** a house with no stockist rows shows no section, so the code can ship before the data.
+- **Spec:** `docs/superpowers/specs/2026-12-06-find-nearby-design.md`. Plan: `docs/superpowers/plans/2026-12-06-find-nearby.md`. Migration `0051_find_nearby.sql`.
+- **As built:** the lookup is a POST with a JSON body rather than a cached GET, so the cell and ZIP never sit in a request URL or an access log. First stockist list covers Nordstrom and Ulta only (68 houses); the other eight retailers have stores but no stockist rows until each has a source. See spec section 11.

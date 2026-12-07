@@ -26,6 +26,8 @@ import { houseSlug } from "@/lib/houses";
 import { stripProFields } from "@/lib/entitlement";
 import { PerfumerCredit } from "@/components/perfumer-credit";
 import { FragranceSources } from "@/components/fragrance-sources";
+import { FindNearby } from "@/components/find-nearby";
+import { houseHasStockists } from "@/lib/stores/server";
 import {
   CONCENTRATION_LABEL,
   CONCENTRATION_SHORT,
@@ -156,6 +158,10 @@ export default async function FragrancePage({ params }: { params: { id: string }
     f.concentrations?.length ? f.concentrations : f.concentration ? [f.concentration] : [],
   );
   const offers = await getOffers(f.id);
+  // Find it nearby (D42): only for a house with stockists on file. False
+  // (row hidden) until migration 0051 and the stockist import have run.
+  const fragranceHouseSlug = houseSlug(f.house);
+  const showNearby = await houseHasStockists(fragranceHouseSlug);
 
   // JSON-LD: Product + BreadcrumbList. The library's rich-result
   // eligibility (name, brand, image in search) comes from this.
@@ -287,9 +293,22 @@ export default async function FragrancePage({ params }: { params: { id: string }
           {/* One retailer links straight out; several expand into a picker
               with prices. Falls back to the constructed affiliate link
               (/api/buy/[id]) when no feed offers exist for this fragrance. */}
-          <BuyOptions offers={offers} fallbackUrl={`/api/buy/${f.id}`} />
+          <BuyOptions offers={offers} fallbackUrl={`/api/buy/${f.id}`} fragranceId={f.id} />
         </div>
       </section>
+
+      {/* Find it nearby — the closest stores that carry this house (D42).
+          Collapsed; asks for a location only when the row is opened, and
+          never claims a bottle is in stock. */}
+      {showNearby && (
+        <FindNearby
+          fragranceId={f.id}
+          fragranceName={f.name}
+          house={f.house}
+          houseSlug={fragranceHouseSlug}
+          offerRetailers={offers.map((o) => o.retailer)}
+        />
+      )}
 
       {/* Match score — per-user, hydrates client-side (ISR page). Free:
           3 new fragrances a week, score only. Pro: unlimited, with the

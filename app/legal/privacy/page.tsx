@@ -55,6 +55,19 @@ export default function PrivacyPage() {
         remove it and exclude your scans from this.
       </p>
       <p>
+        <strong>Your location, for store searches.</strong> If you use Find it
+        nearby on a fragrance page, you choose whether to share your location
+        or type a ZIP code. When you share your location, your device rounds
+        it to an area about a mile across before sending it to us, and works
+        out the exact distance to each store itself. We use what we receive
+        to answer that one search. We do not store it, log it, or attach it to
+        your account. Your device may remember your ZIP code, or that you
+        allowed location, so the next search is quicker; that stays on your
+        device. Tapping Directions opens your maps app, and tapping Check
+        stock opens the retailer&apos;s site, each under its own privacy
+        policy.
+      </p>
+      <p>
         <strong>Your collection.</strong> The fragrances you mark as owned,
         tried, or wishlisted, so your shelf is there when you come back.
       </p>

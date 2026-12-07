@@ -481,6 +481,11 @@ function cleanFeedTitle(title: string): string {
   t = t.replace(/\b(cologne|perfume)\b/gi, " ");
   t = t.replace(/\bfor (men|women|unisex)\b/gi, " ");
   t = t.replace(/\b(tester|unboxed)\b/gi, " ");
+  // Size and packaging words inline in the title, with no " - " separator
+  // (Escentual: "Versace Eros Eau de Toilette Spray 100ml"). Left in, every
+  // key carried "100ml" and matched nothing in the catalog.
+  t = t.replace(/\b\d+(?:[.,]\d+)?\s*(?:ml|g|oz|fl\.?\s*oz)\b/gi, " ");
+  t = t.replace(/\b(natural spray|refillable spray|spray|refillable|refill|vaporisateur)\b/gi, " ");
   return t.replace(/\s+/g, " ").trim();
 }
 
@@ -495,6 +500,11 @@ function isKnockoffOil(title: string): boolean {
 // Rank the product types that map to the same fragrance so the real bottle
 // wins over an after-shave balm or shower gel that shares its name.
 function productQuality(title: string): number {
+  // A refill pouch/bottle is not the retail bottle. Now that "refill" is
+  // stripped from the match key, rank it lowest so its photo only wins when
+  // the feed has no real bottle for that fragrance. ("Refillable" is a normal
+  // bottle and is not caught by this.)
+  if (/\brefill\b/i.test(title)) return 1;
   if (/eau de (parfum|toilette|cologne)|extrait|parfum spray|cologne spray/i.test(title)) {
     return /tester/i.test(title) ? 2 : 3; // real bottle; testers slightly lower
   }
@@ -538,7 +548,17 @@ async function loadFeed(feedPath: string): Promise<LoadedFeed> {
   const imageIdx = pickColumn(header, FEED_COLUMNS.imageUrl);
   // Optional: a feed without a barcode column still works, it just can't
   // teach us any EANs or match a foreign-language title.
-  const eanIdx = pickColumn(header, FEED_COLUMNS.ean);
+  // First candidate column that actually CARRIES data, not merely the first
+  // that exists. Escentual's Awin feed ships an `ean` column that is empty on
+  // every row while the real barcodes sit in `product_GTIN`; taking the first
+  // header hit read 0 barcodes out of 7,896.
+  const eanIdx = (() => {
+    for (const cand of FEED_COLUMNS.ean) {
+      const idx = pickColumn(header, [cand]);
+      if (idx !== -1 && rows.slice(1, 2001).some((r) => (r[idx] ?? "").trim())) return idx;
+    }
+    return pickColumn(header, FEED_COLUMNS.ean);
+  })();
   // Optional: powers the Buy CTA. A feed without them still backfills images.
   const urlIdx = pickColumn(header, FEED_COLUMNS.productUrl);
   const priceIdx = pickColumn(header, FEED_COLUMNS.price);

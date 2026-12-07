@@ -25,6 +25,10 @@
     "test:paywall": "tsx scripts/test-paywall-triggers.ts",
     "test:push-schedule": "tsx scripts/test-push-schedule.ts",
     "test:push-campaigns": "tsx scripts/test-push-campaigns.ts",
+    "test:stores": "tsx scripts/test-stores.ts",
+    "import:stores": "tsx scripts/import-stores.ts",
+    "import:zips": "tsx scripts/import-zip-centroids.ts",
+    "import:stockists": "tsx scripts/import-stockists.ts",
     "research:match": "tsx scripts/research-match.ts",
     "audit:discovery": "tsx scripts/audit-discovery-coverage.ts"
   },
