@@ -225,7 +225,7 @@ export function BottomNav() {
             per Figma so the active state reads as a floating capsule. */}
         <div
           aria-hidden
-          className="absolute inset-y-0 left-2 rounded-[64px] bg-paper/60 border border-[#a2a2a2]/60 shadow-[0_8px_20px_2px_rgba(0,0,0,0.15)] pointer-events-none"
+          className="absolute inset-y-0 left-2 rounded-[64px] bg-paper/60 shadow-[0_8px_20px_2px_rgba(0,0,0,0.15)] pointer-events-none"
           style={{
             width: `calc((100% - 16px) / ${TABS.length})`,
             transform: `translateX(${Math.max(0, activeIndex) * 100}%)`,
@@ -244,7 +244,24 @@ export function BottomNav() {
             // browser to isolate ahead of time, no jitter.
             willChange: "transform",
           }}
-        />
+        >
+          {/* Rim: 1px metallic gradient, top to bottom, per Figma node
+              354:315 (2026-12-07). It replaces the flat #a2a2a2/60 border.
+              CSS can't put a gradient on a rounded border directly
+              (border-image ignores border-radius), so this layer is filled
+              with the gradient and masked down to its 1px padding ring. */}
+          <span
+            className="absolute inset-0 rounded-[inherit] p-px"
+            style={{
+              background:
+                "linear-gradient(to bottom, #A2A2A2 0%, #DADADA 31%, #7F7F7F 61%, #A2A2A2 88%)",
+              WebkitMask:
+                "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+              WebkitMaskComposite: "xor",
+              mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+            }}
+          />
+        </div>
 
         {TABS.map((tab) => {
           const active = isActiveTab(pathname, tab);
