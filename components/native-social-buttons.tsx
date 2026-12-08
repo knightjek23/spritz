@@ -10,10 +10,11 @@
 // Native detection happens in an effect, not during render, so the server
 // and first client render agree and there is no hydration mismatch.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { isNativeApp } from "@/lib/native";
+import { track } from "@/lib/analytics";
 import {
   NATIVE_AUTH_EVENT,
   beginNativeOAuth,
@@ -31,6 +32,42 @@ const PROVIDERS: { strategy: NativeOAuthStrategy; name: string; icon: string }[]
   { strategy: "oauth_apple", name: "Apple", icon: "https://img.clerk.com/static/apple.svg" },
   { strategy: "oauth_google", name: "Google", icon: "https://img.clerk.com/static/google.svg" },
 ];
+
+/**
+ * Where a signed-in person on this page was trying to go: the same-origin
+ * ?redirect_url= (Clerk's protect() and our own redirects set it), or Home.
+ * Never back to a sign-in / sign-up page.
+ */
+function returnDestination(): string {
+  try {
+    const raw = new URLSearchParams(window.location.search).get("redirect_url");
+    if (raw) {
+      const u = new URL(raw, window.location.origin);
+      if (u.origin === window.location.origin && !/^\/sign-(in|up)(\/|$)/.test(u.pathname)) {
+        return u.pathname + u.search;
+      }
+    }
+  } catch {
+    // malformed param: fall through to Home
+  }
+  return "/";
+}
+
+const BOUNCE_KEY = "spritz.signin.bounce";
+/** One hard reload per this window, so a server that keeps refusing the
+ *  session can never turn into a reload loop. */
+const BOUNCE_COOLDOWN_MS = 20_000;
+
+function hardRedirectAllowed(): boolean {
+  try {
+    const last = Number(window.sessionStorage.getItem(BOUNCE_KEY) ?? 0);
+    if (Date.now() - last < BOUNCE_COOLDOWN_MS) return false;
+    window.sessionStorage.setItem(BOUNCE_KEY, String(Date.now()));
+  } catch {
+    // storage blocked: allow it, the path check below still applies
+  }
+  return true;
+}
 
 export function NativeSocialButtons({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [native, setNative] = useState(false);
@@ -78,8 +115,39 @@ export function NativeSocialButtons({ mode }: { mode: "sign-in" | "sign-up" }) {
   // unmounts itself and this page is just two buttons over blank space.
   // The bridge already routes to Home or Welcome; this is the fallback for
   // the render that lands before that navigation commits.
+  //
+  // Arriving here ALREADY signed in is a different case (2026-12-07): the
+  // server refused the session on some page and redirected, while the app
+  // still had it. Nothing routes away then, and on that day the soft
+  // replace below did not move the page either: the person sat on a blank
+  // "Signed in" screen until they tapped a tab. So that case is counted
+  // (signin_bounced, web and native), sent back to where it was heading,
+  // and, if the soft navigation has not left this page after a moment,
+  // reloaded as a full page load, which also lets Clerk re-sync the
+  // session cookie with the server.
+  const arrivedSignedIn = useRef<boolean | null>(null);
   useEffect(() => {
-    if (native && authLoaded && isSignedIn) router.replace("/");
+    if (!authLoaded || arrivedSignedIn.current !== null) return;
+    arrivedSignedIn.current = !!isSignedIn;
+    if (!isSignedIn) return;
+    track("signin_bounced", {
+      page: mode,
+      to: returnDestination(),
+      seconds_since_load: Math.round(performance.now() / 1000),
+      native: isNativeApp(),
+    });
+  }, [authLoaded, isSignedIn, mode]);
+
+  useEffect(() => {
+    if (!(native && authLoaded && isSignedIn)) return;
+    const dest = arrivedSignedIn.current ? returnDestination() : "/";
+    router.replace(dest);
+    if (!arrivedSignedIn.current) return;
+    const timer = window.setTimeout(() => {
+      const stillHere = /^\/sign-(in|up)(\/|$)/.test(window.location.pathname);
+      if (stillHere && hardRedirectAllowed()) window.location.replace(dest);
+    }, 1500);
+    return () => window.clearTimeout(timer);
   }, [native, authLoaded, isSignedIn, router]);
 
   if (!native) return null;

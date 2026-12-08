@@ -8,11 +8,12 @@
 //      each suggest a different next action, since their use cases differ).
 //   3. Signed-in + populated → tappable list of cards.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cleanBottleImageUrl } from "@/lib/bottle-image";
 import { BottleImage } from "@/components/bottle-image";
-import { SignedIn, SignedOut } from "@clerk/nextjs";
+import { SignedIn, SignedOut, useAuth } from "@clerk/nextjs";
+import { track } from "@/lib/analytics";
 import type {
   CollectionItem,
   CollectionStatus,
@@ -88,6 +89,16 @@ export default function CollectionPage() {
 }
 
 function SignedOutState() {
+  // Come back here after signing in, query included (/collection?add=1 from
+  // the welcome email). The middleware redirect used to carry this; the
+  // page is no longer gated there. Read in an effect so the server render
+  // and the first client render agree.
+  const [back, setBack] = useState("");
+  useEffect(() => {
+    setBack(
+      `?redirect_url=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+    );
+  }, []);
   return (
     <div className="mx-auto max-w-md px-6 pt-4 pb-16 text-center">
       <span className="inline-block px-3 py-1 mb-6 bg-brass text-ink text-xs font-mono uppercase tracking-wider rounded-full">
@@ -101,13 +112,13 @@ function SignedOutState() {
         Free to use, no card needed.
       </p>
       <Link
-        href="/sign-up"
+        href={`/sign-up${back}`}
         className="block w-full bg-emerald text-cream py-4 rounded-2xl font-medium tracking-wide mb-3 hover:bg-emerald/90 transition"
       >
         Create an account
       </Link>
       <Link
-        href="/sign-in"
+        href={`/sign-in${back}`}
         className="block w-full border border-ink/15 text-ink py-4 rounded-2xl font-medium tracking-wide hover:bg-ink/5 transition"
       >
         I already have one
@@ -123,12 +134,46 @@ function SignedInCollection() {
 
   // Hoisted into a callback so CardMenu's onDelete can refresh the list
   // after a successful Delete without having to navigate or full-reload.
+  //
+  // A failed load must never look like an empty shelf. /api/collection is
+  // auth-gated, and the server can briefly refuse a session the app still
+  // holds (2026-12-07): the request is retried once after asking Clerk for
+  // a fresh session token, and if that fails too the page says so and
+  // offers a retry instead of "Build your shelf".
+  const [loadError, setLoadError] = useState(false);
+  const { getToken } = useAuth();
+  // In a ref so refetch's identity depends on the tab alone.
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
+  // Only the latest request may write state (fast tab switches, retries).
+  const requestId = useRef(0);
   const refetch = useCallback(() => {
+    const id = ++requestId.current;
+    const current = () => id === requestId.current;
+    const load = () =>
+      fetch(`/api/collection?status=${tab}`).then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json() as Promise<{ items?: ItemWithFragrance[] }>;
+      });
     setLoading(true);
-    fetch(`/api/collection?status=${tab}`)
-      .then((r) => r.json())
-      .then((d) => setItems(d.items ?? []))
-      .finally(() => setLoading(false));
+    setLoadError(false);
+    load()
+      .catch(async () => {
+        await getTokenRef.current({ skipCache: true }).catch(() => null);
+        return load();
+      })
+      .then((d) => {
+        if (current()) setItems(d.items ?? []);
+      })
+      .catch(() => {
+        if (!current()) return;
+        setItems([]);
+        setLoadError(true);
+        track("shelf_load_failed", { tab });
+      })
+      .finally(() => {
+        if (current()) setLoading(false);
+      });
   }, [tab]);
 
   useEffect(() => {
@@ -206,7 +251,23 @@ function SignedInCollection() {
         </div>
       )}
 
-      {!loading && items.length === 0 && (
+      {!loading && loadError && (
+        <div className="text-center py-8 px-2" role="alert">
+          <h2 className="font-display text-2xl mb-2">Couldn&apos;t load your shelf</h2>
+          <p className="text-slate text-sm mb-6 leading-relaxed max-w-xs mx-auto">
+            Nothing was lost. Check your connection and try again.
+          </p>
+          <button
+            type="button"
+            onClick={refetch}
+            className="inline-block px-6 py-3 rounded-xl bg-emerald text-cream font-medium hover:bg-emerald/90 transition"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!loading && !loadError && items.length === 0 && (
         <div className="text-center py-8 px-2">
           <h2 className="font-display text-2xl mb-2">{empty.heading}</h2>
           <p className="text-slate text-sm mb-6 leading-relaxed max-w-xs mx-auto">

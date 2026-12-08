@@ -30,6 +30,12 @@ export type AnalyticsEvent =
   // The Buy button scrolled into view on a fragrance page. Props:
   // { fragrance_id, retailer, price_shown, offer_count }.
   | "buy_cta_viewed"
+  // A person who is already signed in landed on /sign-in or /sign-up: the
+  // server refused their session somewhere and redirected. Props:
+  // { page, to, seconds_since_load, native }.
+  | "signin_bounced"
+  // The shelf list failed to load twice in a row. Props: { tab }.
+  | "shelf_load_failed"
   // A notification tap opened the app (D40). Props: { campaign }.
   | "push_opened"
   // The check-in / shelf-add notification offers (D40). Props: { offer, answer }.
