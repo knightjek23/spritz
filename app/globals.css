@@ -973,3 +973,18 @@ html:has([data-landing-page]) body > main {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* Library "Browse by..." cards (Figma 362:422, 369:681, 369:571).
+   Background only: each card's paper texture and icon grid, rendered
+   from the Figma card at 3x (1062 x 405) and anchored to the right
+   edge. The card markup is untouched. */
+.browse-card-family,
+.browse-card-note,
+.browse-card-house {
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: cover;
+}
+.browse-card-family { background-image: url("/textures/browse-family.webp"); }
+.browse-card-note { background-image: url("/textures/browse-note.webp"); }
+.browse-card-house { background-image: url("/textures/browse-house.webp"); }

@@ -60,7 +60,7 @@ export default function LibraryHubPage() {
         <div className="grid grid-cols-1 gap-3">
           <Link
             href="/families"
-            className="group flex items-center justify-between px-5 py-5 rounded-2xl bg-paper border border-ink/10 hover:brightness-95 transition"
+            className="group flex items-center justify-between px-5 py-5 rounded-2xl bg-paper border border-ink/10 hover:brightness-95 transition browse-card-family"
           >
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-widest text-slate mb-1">
@@ -78,7 +78,7 @@ export default function LibraryHubPage() {
 
           <Link
             href="/notes"
-            className="group flex items-center justify-between px-5 py-5 rounded-2xl bg-paper border border-ink/10 hover:brightness-95 transition"
+            className="group flex items-center justify-between px-5 py-5 rounded-2xl bg-paper border border-ink/10 hover:brightness-95 transition browse-card-note"
           >
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-widest text-slate mb-1">
@@ -96,7 +96,7 @@ export default function LibraryHubPage() {
 
           <Link
             href="/houses"
-            className="group flex items-center justify-between px-5 py-5 rounded-2xl bg-paper border border-ink/10 hover:brightness-95 transition"
+            className="group flex items-center justify-between px-5 py-5 rounded-2xl bg-paper border border-ink/10 hover:brightness-95 transition browse-card-house"
           >
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-widest text-slate mb-1">
@@ -114,17 +114,17 @@ export default function LibraryHubPage() {
 
           <Link
             href="/perfumers"
-            className="group flex items-center justify-between px-5 py-5 rounded-2xl bg-paper border border-ink/10 hover:brightness-95 transition"
+            className="group flex items-center justify-between px-5 py-5 rounded-2xl bg-[#114821] text-[#FAF6ED] border border-ink/10 hover:brightness-95 transition"
           >
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-slate mb-1">
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[#FAF6ED] mb-1">
                 By perfumer
                 <span className="ml-2 px-1.5 py-0.5 rounded bg-brass text-ink">Pro</span>
               </p>
               <p className="font-display text-xl leading-tight">
                 Kurkdjian, Polge, Morillas, Ropion...
               </p>
-              <p className="text-sm text-slate mt-1 leading-snug">
+              <p className="text-sm text-[#FAF6ED] mt-1 leading-snug">
                 The noses behind the bottles.
               </p>
             </div>
