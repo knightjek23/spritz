@@ -8,6 +8,11 @@
 //   Logged: "Today you're wearing X" with the bottle(s), "Add another" to
 //           reopen the scroller, and a small Undo per entry.
 //
+// The picker has a search field above the scroller (shown once the shelf
+// has more than a handful of bottles): it filters the Owned shelf by name
+// or house as you type, accents and case ignored, on the device, so
+// finding today's bottle never means scrolling a long row.
+//
 // "Today" is the phone's local calendar day, computed after mount (the
 // server cannot know the viewer's timezone). The server passes every
 // entry from the last couple of UTC days, and this component keeps the
@@ -29,6 +34,14 @@ function localDay(d = new Date()): string {
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
+
+/** Lowercase, accents stripped: "Hermès" matches "hermes". */
+function fold(s: string): string {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/** Shows the search field once the shelf is longer than one screen of bottles. */
+const SEARCH_MIN_BOTTLES = 5;
 
 function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? "";
@@ -54,6 +67,7 @@ export function WearingToday({
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const d = localDay();
@@ -112,6 +126,7 @@ export function WearingToday({
       // The streak toast fires once per day, on the first log.
       if (json.firstToday) setToast({ streak: json.streak, returning: json.returning });
       setPicking(false);
+      setQuery("");
       // The router keeps a client-side copy of this page from before the
       // log. Without this, tapping away and back to Home served that copy,
       // which still showed the empty picker, so the bottle looked
@@ -154,6 +169,16 @@ export function WearingToday({
   if (owned.length === 0) return null;
 
   const showPicker = today !== null && (entries.length === 0 || picking);
+  const available = owned.filter((b) => !loggedIds.has(b.id));
+  // Every word typed must appear in the name or the house: "tom ford oud"
+  // finds Oud Wood, "aventus" finds Creed Aventus.
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const shown = words.length
+    ? available.filter((b) => {
+        const hay = fold(`${b.name} ${b.house}`);
+        return words.every((w) => hay.includes(w));
+      })
+    : available;
 
   return (
     <section className="spritz-rise spritz-rise-1 mb-6">
@@ -242,12 +267,63 @@ export function WearingToday({
       {/* D40: offer the 8am check-in right after a log. Self-hides. */}
       {entries.length > 0 && !picking && <CheckinOffer />}
 
+      {showPicker && available.length >= SEARCH_MIN_BOTTLES && (
+        <div className="relative mb-3">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate pointer-events-none"
+            aria-hidden
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search your shelf"
+            aria-label="Search your shelf for what you're wearing"
+            enterKeyHint="search"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="w-full h-10 pl-9 pr-10 bg-cream border border-ink/15 text-base text-ink placeholder:text-slate focus:outline-none focus:border-emerald [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+              className="absolute right-0 top-0 h-10 w-10 flex items-center justify-center text-slate hover:text-ink"
+              data-no-longpress
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          )}
+        </div>
+      )}
+
+      {showPicker && words.length > 0 && shown.length === 0 && (
+        <p className="text-sm text-slate mb-2">
+          Nothing on your shelf matches &ldquo;{query.trim()}&rdquo;.{" "}
+          <Link href="/collection?add=1" className="text-emerald underline underline-offset-4">
+            Add it to your shelf
+          </Link>
+        </p>
+      )}
+
       {showPicker && (
         <div className="-mx-6 px-6 scroll-pl-6 overflow-x-auto snap-x snap-mandatory slim-scrollbar">
           <ul className="flex gap-3 pb-2">
-            {owned
-              .filter((b) => !loggedIds.has(b.id))
-              .map((b) => (
+            {shown.map((b) => (
                 <li key={b.id} className="snap-start shrink-0 w-[112px]">
                   <button
                     type="button"
@@ -282,7 +358,10 @@ export function WearingToday({
       {picking && entries.length > 0 && (
         <button
           type="button"
-          onClick={() => setPicking(false)}
+          onClick={() => {
+            setPicking(false);
+            setQuery("");
+          }}
           className="mt-1 text-xs text-slate hover:text-ink underline underline-offset-4"
           data-no-longpress
         >
