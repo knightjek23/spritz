@@ -18,6 +18,7 @@ import { isProUser } from "@/lib/entitlement";
 import { ProLocked } from "./pro-locked";
 import { ProGateTracker } from "./pro-gate-tracker";
 import { GenderToggle } from "./gender-toggle";
+import { preferredSide } from "@/lib/user-gender";
 
 export const SAVE_MONEY_HEADING = "Save money, smell great";
 export const SAVE_MONEY_SUBLINE = "Crowd favorites that cost less, and close alternatives to the pricey ones.";
@@ -51,6 +52,7 @@ export async function SaveMoney({ variant = "default" }: { variant?: "default" |
       women={women}
       compact={variant === "compact"}
       viewAll={{ href: "/lists/save-money", men: menAll.length, women: womenAll.length }}
+      initialSide={(await preferredSide()) ?? undefined}
     />
   );
 }

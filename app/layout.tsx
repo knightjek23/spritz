@@ -13,6 +13,7 @@ import { PageTransition } from "@/components/page-transition";
 import { ProIntroSheet } from "@/components/pro-intro-sheet";
 import { AcquisitionPrompt } from "@/components/acquisition-prompt";
 import { PushShelfPrompt } from "@/components/push-shelf-prompt";
+import { GenderPrompt } from "@/components/gender-prompt";
 import { NativeAuthBridge } from "@/components/native-auth-bridge";
 import { NativeReturnGuard } from "@/components/native-return-guard";
 import { NativeTouchLinks } from "@/components/native-touch-links";
@@ -170,6 +171,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* In the app only: "Want picks based on your shelf?" after a later
               shelf add, once the question above is out of the way (D40). */}
           <PushShelfPrompt />
+          {/* "What's your gender?", once, for accounts that existed before
+              the question did (D46). Waits its turn behind the sheets
+              above; new accounts are asked on /welcome instead. */}
+          <GenderPrompt />
           {/* data-site-chrome: hidden on landing pages (see globals.css).
               display: contents keeps the nav's sticky positioning intact. */}
           <div data-site-chrome className="contents">

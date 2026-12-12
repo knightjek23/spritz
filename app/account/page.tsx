@@ -27,6 +27,8 @@ import { auth, currentUser } from "@clerk/nextjs/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { RateSpritzRow } from "@/components/rate-spritz-row";
 import { PushSettings } from "@/components/push-settings";
+import { GenderSetting } from "@/components/gender-setting";
+import { getUserGender } from "@/lib/user-gender";
 import { SignOutButton, DeleteAccountSection } from "@/components/account-actions";
 import { PlanActions } from "@/components/plan-actions";
 import { daysLogged } from "@/lib/wear-log";
@@ -234,6 +236,9 @@ export default async function AccountPage() {
           of any page (powered by Clerk).
         </p>
       </section>
+
+      {/* Suggestions for: the gender asked at sign-up, changeable here (D46) */}
+      <GenderSetting initial={(await getUserGender())?.gender ?? null} />
 
       {/* Notifications — native shell only, renders nothing on the web */}
       <PushSettings />

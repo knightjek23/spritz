@@ -29,6 +29,8 @@ import { SpritzLoader } from "@/components/spritz-loader";
 import { track } from "@/lib/analytics";
 import { acquisitionAsked } from "@/lib/acquisition";
 import { AcquisitionQuestion } from "@/components/acquisition-question";
+import { GenderQuestion } from "@/components/gender-question";
+import type { UserGenderState } from "@/lib/user-gender-shared";
 
 const TARGET_PICKS = 3;
 
@@ -86,6 +88,10 @@ function WelcomeInner() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkedExisting, setCheckedExisting] = useState(false);
+  // First step: "What's your gender?" (D46). Skipped when this account
+  // has already been asked, and when the lookup fails, so it can never
+  // stand between a new person and the app.
+  const [genderStep, setGenderStep] = useState<"checking" | "ask" | "done">("checking");
 
   // Skip onboarding if the user already has a populated collection, or has
   // already skipped or finished it on this device. "Skip for now" means the
@@ -118,6 +124,26 @@ function WelcomeInner() {
       cancelled = true;
     };
   }, [router]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/account/gender")
+      .then((r) => (r.ok ? (r.json() as Promise<UserGenderState>) : Promise.reject(new Error(String(r.status)))))
+      .then((s) => {
+        if (cancelled) return;
+        if (s.asked) setGenderStep("done");
+        else {
+          setGenderStep("ask");
+          track("gender_prompt_shown", { where: "welcome" });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setGenderStep("done");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function addPick(f: Fragrance) {
     setPicks((current) => {
@@ -183,7 +209,25 @@ function WelcomeInner() {
     );
   }
 
-  if (!checkedExisting) {
+  if (checkedExisting && genderStep === "ask") {
+    return (
+      <div className="mx-auto max-w-md px-6 pt-4 pb-10">
+        <header className="mb-8">
+          <p className="font-mono text-xs uppercase tracking-widest text-slate mb-2">
+            Welcome to Spritz
+          </p>
+          <h1 className="font-display text-5xl leading-[0.95]">
+            One quick
+            <br />
+            question.
+          </h1>
+        </header>
+        <GenderQuestion where="welcome" clerkUserId={user?.id} onDone={() => setGenderStep("done")} />
+      </div>
+    );
+  }
+
+  if (!checkedExisting || genderStep === "checking") {
     // Brief skeleton while we check collection emptiness. Avoids flash of
     // onboarding UI for returning users.
     return (

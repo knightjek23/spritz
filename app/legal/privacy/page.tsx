@@ -72,6 +72,17 @@ export default function PrivacyPage() {
         tried, or wishlisted, so your shelf is there when you come back.
       </p>
       <p>
+        <strong>Your gender, if you tell us.</strong> When you create an
+        account, or once if you already have one, we ask whether you are
+        male, female or other. Answering is optional and you can choose
+        &ldquo;Prefer not to say&rdquo;. We use your answer to choose which
+        fragrances to suggest, and alongside the usage data below to
+        understand how different people use Spritz. We don&apos;t use it
+        for advertising, and we don&apos;t sell it or share it with
+        retailers. You can change or clear it at any time under Account,
+        and it is deleted when you delete your account.
+      </p>
+      <p>
         <strong>Usage data.</strong> Which pages you open and which features you
         use, via PostHog, so we know what to improve. This is tied to your
         account if you are signed in. We don&apos;t use it for advertising,

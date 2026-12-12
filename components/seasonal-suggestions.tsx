@@ -16,6 +16,7 @@ import { isProUser } from "@/lib/entitlement";
 import { ProLocked } from "./pro-locked";
 import { ProGateTracker } from "./pro-gate-tracker";
 import { GenderToggle } from "./gender-toggle";
+import { preferredSide } from "@/lib/user-gender";
 
 export async function SeasonalSuggestions() {
   if (!(await isProUser())) {
@@ -45,6 +46,7 @@ export async function SeasonalSuggestions() {
       men={men.rows}
       women={women.rows}
       viewAll={{ href: "/lists/seasonal", men: menAll.rows.length, women: womenAll.rows.length }}
+      initialSide={(await preferredSide()) ?? undefined}
     />
   );
 }

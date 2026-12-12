@@ -559,3 +559,24 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
   - **No close matches for two notes:** missing one of two is half the request.
   - **Free:** no per-use cost, and every result leads to a bottle page with a Buy link.
 - **Spec:** `docs/superpowers/specs/2026-12-11-find-a-fragrance-design.md` (section 9 for what changed at approval). Migration `0053_find_fragrances_filtered.sql`.
+
+## D46 — Asking for gender, and opening lists on the user's side
+
+- **Date:** 2026-12-11
+- **Slice:** post-launch (web only, no native build)
+- **Tier:** 1
+- **Choice:**
+  - **The question:** "What's your gender?" with Male, Female, Other, and a quieter "Prefer not to say". Optional everywhere.
+  - **New accounts:** asked as the first step of `/welcome`, not inside the sign-up form.
+  - **Current accounts:** asked once in a bottom sheet on a later app open. Once per account, not per device. Closing it counts as "Prefer not to say".
+  - **Stored:** `users.gender` and `users.gender_asked_at`, plus the PostHog person property `gender`. Changeable and clearable under Account. Not used for ads, not sold, not shared with retailers.
+  - **Used, step 1:** the Men / Women toggles (Seasonal, Save money, View all) open on the user's side, and Library lists "Top scents for women" first for Female. Other and "Prefer not to say" see what everyone saw before.
+  - **Used, step 2 (not built):** a "Suggested for you" row and whether Try next filters by gender, as its own spec once answers are coming in.
+- **Decided by:** Josh (approved all seven recommendations in chat 2026-12-11)
+- **Why each part:**
+  - **`/welcome` rather than the sign-up form:** sign-up is Clerk's form, Google and Apple sign-ups never show a form, and the native apps use their own buttons. Every new account lands on `/welcome`.
+  - **A way past the question:** a required gender question costs sign-ups and reads badly in app review.
+  - **Nothing hidden:** the answer only changes which side opens first. Unisex bottles are already in both lists.
+  - **Try next left alone for now:** it is built from what the person owns, so someone who owns a bottle marketed to another gender should still see what is close to it.
+- **Josh, outside the code:** declare gender on the Google Play Data safety form (Personal info, Other info) and the Apple privacy label; name the category in the next legal pass.
+- **Spec:** `docs/superpowers/specs/2026-12-11-user-gender-design.md`. Migration `0054_user_gender.sql`.

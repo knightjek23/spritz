@@ -57,7 +57,13 @@ export type AnalyticsEvent =
   // find_searched { genders, houses, families, notes, results?, surface: "home" | "library" | "find" }
   // find_result_opened { fragrance_id, position, close_match }
   | "find_searched"
-  | "find_result_opened";
+  | "find_result_opened"
+  // Gender on the account (D46).
+  // gender_prompt_shown { where: "welcome" | "sheet" }
+  // gender_answered { where: "welcome" | "sheet" | "account", answer: "male" | "female" | "other" | "prefer_not_to_say" | "closed" }
+  //   also sets (or clears) the person property `gender`.
+  | "gender_prompt_shown"
+  | "gender_answered";
 
 export function track(event: AnalyticsEvent, props: Record<string, unknown> = {}) {
   ph()?.capture(event, props);

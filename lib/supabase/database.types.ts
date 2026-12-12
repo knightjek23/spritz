@@ -147,6 +147,10 @@ export type Database = {
           push_prefs: Record<string, boolean>;
           // Lifecycle email opt-out (migration 0049).
           email_unsubscribed_at: string | null;
+          // Self-reported gender (migration 0054). gender is null until
+          // answered; gender_asked_at is null until asked.
+          gender: "male" | "female" | "other" | null;
+          gender_asked_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -164,6 +168,8 @@ export type Database = {
           last_active_at?: string | null;
           push_prefs?: Record<string, boolean>;
           email_unsubscribed_at?: string | null;
+          gender?: "male" | "female" | "other" | null;
+          gender_asked_at?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["users"]["Insert"]>;
         Relationships: [];

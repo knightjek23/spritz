@@ -467,3 +467,25 @@ The first purge run failed to seed a photo. `listBuckets()` returned only `bottl
   1. `npm run db:migrate` (0053), before the push. Until it runs, the section shows but the count and every search fail.
   2. `rm -rf .next` then `npx next build`.
   3. Commit and push. Nothing is committed; the changes sit in the working tree next to the D44 work.
+
+## Gender on the account (2026-12-11, D46)
+
+- **Built:**
+  - Columns: `supabase/migrations/0054_user_gender.sql` adds `users.gender` and `users.gender_asked_at`.
+  - Server: `lib/user-gender.ts` (the signed-in person's answer, one query per request) and `lib/user-gender-shared.ts`. `GET` and `POST /api/account/gender`, signed-in only.
+  - The question: `components/gender-question.tsx`, used by all three places.
+  - New accounts: a first step in `app/welcome/page.tsx`.
+  - Current accounts: `components/gender-prompt.tsx`, mounted in `app/layout.tsx`.
+  - Account: `components/gender-setting.tsx`, a "Suggestions for" row on `app/account/page.tsx`.
+  - Lists: `initialSide` on `GenderToggle`, passed by Seasonal and Save money; `app/lists/[slug]/page.tsx` follows the account when no side is in the URL; Library puts Top scents for women first for Female.
+  - Privacy policy paragraph and "Last updated"; `gender_prompt_shown` and `gender_answered` in `lib/analytics.ts`; the two columns in `database.types.ts`.
+- **Checked:**
+  - `tsc --noEmit` clean on the 17 changed files and everything they import. The whole-repo run timed out twice on the OneDrive mount, so it was not completed.
+  - `check:server-onclick` clean.
+  - The question, the sheet and the Account row, run in a browser against canned API answers: an answer saves and moves on; a failed save says so; "Prefer not to say" moves on even when the save fails; the sheet opens after 3 seconds, not when the account was already asked, not when the Pro sheet showed this session, and not again after a choice or Escape. No console errors.
+- **Not checked:** whole-repo `tsc` and `next build`; anything against the real database or Clerk; the lists opening on the right side for a real account; the sheet next to the real Pro sheet; anything on a device.
+- **Josh:**
+  1. `npm run db:migrate` (0054), before the push. Until it runs nothing breaks, but no one is asked.
+  2. `rm -rf .next` then `npx next build`.
+  3. Commit and push.
+  4. Update the Play Data safety form and the Apple privacy label.

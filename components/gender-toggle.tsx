@@ -21,6 +21,7 @@ export function GenderToggle({
   showRank = false,
   compact = false,
   viewAll,
+  initialSide,
 }: {
   heading: string;
   /** One line under the heading. Omit for none. */
@@ -31,12 +32,16 @@ export function GenderToggle({
   showRank?: boolean;
   /** Tighter outer spacing, for the signed-in feed. */
   compact?: boolean;
+  /** The side to open on: the signed-in person's own (D46). Men when unset. */
+  initialSide?: Side;
   /** Full-list link and how many each side holds there. The row's last
       card opens the list on the side that is showing. */
   viewAll?: { href: string; men: number; women: number };
 }) {
   const sides = (["men", "women"] as Side[]).filter((s) => (s === "men" ? men : women).length > 0);
-  const [active, setActive] = useState<Side>(sides[0] ?? "men");
+  const [active, setActive] = useState<Side>(
+    initialSide && sides.includes(initialSide) ? initialSide : sides[0] ?? "men",
+  );
   if (sides.length === 0) return null;
   const rows = active === "men" ? men : women;
 

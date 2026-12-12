@@ -28,6 +28,7 @@ import { SaveMoney } from "@/components/save-money";
 import { TrendingSection } from "@/components/trending-section";
 import { PopularByHouse } from "@/components/popular-by-house";
 import { FindFragranceSection } from "@/components/find-fragrance-section";
+import { preferredSide } from "@/lib/user-gender";
 
 export const metadata: Metadata = {
   title: "Library · Spritz",
@@ -35,7 +36,9 @@ export const metadata: Metadata = {
     "Every fragrance, every note, every house. Browse by family or note, or see what's trending this week.",
 };
 
-export default function LibraryHubPage() {
+export default async function LibraryHubPage() {
+  // Someone who told us they are female sees the women's list first (D46).
+  const womenFirst = (await preferredSide()) === "women";
   return (
     <div className="mx-auto max-w-md px-6 pt-4 pb-10">
       <header className="mb-6">
@@ -162,8 +165,17 @@ export default function LibraryHubPage() {
           activity; rotate every 3 days (lib/discovery). Self-hide when
           empty. */}
       <SeasonalSuggestions />
-      <TopScentsForMen />
-      <TopScentsForWomen />
+      {womenFirst ? (
+        <>
+          <TopScentsForWomen />
+          <TopScentsForMen />
+        </>
+      ) : (
+        <>
+          <TopScentsForMen />
+          <TopScentsForWomen />
+        </>
+      )}
 
       {/* Crowd favorites that cost less, plus known alternatives to
           pricier bottles. Pro, gated like Seasonal. */}

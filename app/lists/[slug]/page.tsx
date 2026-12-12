@@ -14,6 +14,7 @@ import { isProUser } from "@/lib/entitlement";
 import { ListGrid } from "@/components/list-grid";
 import { ProLocked } from "@/components/pro-locked";
 import { ProGateTracker } from "@/components/pro-gate-tracker";
+import { preferredSide } from "@/lib/user-gender";
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const def = getListDef(params.slug);
@@ -71,7 +72,15 @@ export default async function ListPage({
           men={data.men}
           women={data.women}
           ranked={def.ranked}
-          initialSide={searchParams.g === "women" ? "women" : "men"}
+          // ?g= wins (it is the side that was showing on the row). With
+          // no ?g, open on the signed-in person's own side (D46).
+          initialSide={
+            searchParams.g === "women"
+              ? "women"
+              : searchParams.g === "men"
+                ? "men"
+                : (await preferredSide()) ?? "men"
+          }
           title={title}
         />
       )}
