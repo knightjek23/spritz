@@ -525,3 +525,37 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
   - **Not included:** luxury boutiques (not every one stocks fragrance), off-price and warehouse stores (stock changes weekly), Saks, Belk, Neiman Marcus and Von Maur (no stockist source yet).
 - **Spec:** `docs/superpowers/specs/2026-12-06-find-nearby-design.md` section 12. Migration `0051_find_nearby.sql`, edited in place before first apply.
 
+
+## D44 — Server-side `wear_logged` and `push_sent` analytics
+
+- **Date:** 2026-12-11
+- **Slice:** post-launch (web only)
+- **Tier:** 2
+- **Context:** The Dec 4–10 PostHog report could not measure the wear habit (no event for a log) or notification open rates (sends live only in Supabase `push_sends`).
+- **Choice:**
+  - **`wear_logged {streak, first_today, returning, bottles_today}`:** sent by the server from `POST /api/wear`, only when a new `wear_log` row is written. A duplicate re-log writes no row and sends nothing.
+  - **`push_sent {campaign, platform, delivered, status}`:** sent by the server for every notification handed to Apple or Google, from all three senders (hourly campaigns, scan follow-up, trial reminders). Status 0 means a transport error.
+  - **Who both are attached to:** the Clerk user id, the same distinct id the app's `push_opened` uses.
+- **Decided by:** Josh (approved in chat 2026-12-11)
+- **Why server-side:** the server is the witness that the row was written or the provider answered. Ad blockers and app suspension can't drop it. `captureServer` never throws and caps at 3 s.
+
+## D45 — Find a fragrance: filter by gender, house, family and notes
+
+- **Date:** 2026-12-11
+- **Slice:** post-launch (web only, no native build)
+- **Tier:** 1
+- **Choice:**
+  - **Where:** a "Find a fragrance" section on the signed-in Home feed under "Based on what you wear", and on Library under the Browse cards. Results open on their own page, `/find`, with the filters in the URL.
+  - **Gender:** one or more, exact. Masculine alone leaves out Unisex.
+  - **House:** one or more from a typeahead. Any picked house counts.
+  - **Family:** one or more of the 17 families. A bottle must sit in every picked family.
+  - **Notes:** typed (commas add several) or picked from pills for the 28 most common notes, 8 showing. Every note is required. With three or more notes, bottles missing exactly one follow as "Close matches".
+  - **Pills:** family and note pills carry their catalogued colour; picked is the same colour darker with an ink outline.
+  - **Plan:** free, signed-out included.
+- **Decided by:** Josh (reworked the Figma frames and approved in chat 2026-12-11)
+- **Why each part:**
+  - **Own page for results:** Back returns to the same list, the link can be shared, and Home and Library don't grow mid-scroll. The button shows the count first, so the tap is never a guess.
+  - **Every note required, close matches after:** in the local scrape files frankincense + myrrh + patchouli is 5 bottles with all three, 153 with two, 3,737 with any. All-only reads thin and any-of is mostly "has patchouli".
+  - **No close matches for two notes:** missing one of two is half the request.
+  - **Free:** no per-use cost, and every result leads to a bottle page with a Buy link.
+- **Spec:** `docs/superpowers/specs/2026-12-11-find-a-fragrance-design.md` (section 9 for what changed at approval). Migration `0053_find_fragrances_filtered.sql`.

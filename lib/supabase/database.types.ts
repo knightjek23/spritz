@@ -863,6 +863,30 @@ export type Database = {
           clickers: number;
         }>;
       };
+      // Find a fragrance (migration 0053). p_notes holds one inner array
+      // per picked note: every catalog spelling of that note, lowercase.
+      find_fragrances_filtered: {
+        Args: {
+          p_genders?: string[];
+          p_house_slugs?: string[];
+          p_families?: string[];
+          p_notes?: string[][];
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: Array<{
+          id: string;
+          name: string;
+          house: string;
+          year: number | null;
+          bottle_image_url: string | null;
+          popularity_rank: number | null;
+          matched: number[];
+          match_count: number;
+          exact_count: number;
+          close_count: number;
+        }>;
+      };
       find_fragrances_by_notes_page: {
         Args: { p_notes: string[]; p_limit?: number; p_offset?: number };
         Returns: Array<{

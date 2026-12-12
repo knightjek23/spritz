@@ -9,6 +9,8 @@
 //      consistent at the top of the page.
 //   2. "Based on what you wear" header + seed names.
 //   3. Try next — fragrances close to ones the user owns.
+//   3a. Find a fragrance — filter the catalog by gender, house, family
+//       and notes (D45). Directly under the "Based on what you wear" block.
 //   4. Trending this week — general what's-hot pulse.
 //   5. Save you money — curated/AI dupes pulled from their set.
 //   6. Quiet explore footer — by note / by house / by family.
@@ -26,6 +28,7 @@ import { TrendingSection } from "./trending-section";
 import { TrendingFeeds } from "./trending-feeds";
 import { SeasonalSuggestions } from "./seasonal-suggestions";
 import { SaveMoney } from "./save-money";
+import { FindFragranceSection } from "./find-fragrance-section";
 import {
   MostAddedToCollection,
   MostClickedToBuy,
@@ -175,6 +178,10 @@ export function ForYouFeed({
           </Link>
         </section>
       )}
+
+      {/* 3a. Find a fragrance: the user's own search, right under the
+            recommendations built for them (D45). */}
+      <FindFragranceSection surface="home" />
 
       {/* 3b. Seasonal Suggestions — timely, not personal, so it sits
             after the personalized recs and before the general pulse.

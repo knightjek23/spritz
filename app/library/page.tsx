@@ -2,7 +2,8 @@
 //
 // Order, top to bottom: the Browse entries (family / note / house /
 // perfumer) right under the header so the way in is the first thing on
-// screen, then Most popular by house, then the trending feeds, Trending
+// screen, then Find a fragrance (filter by gender, house, family and
+// notes; D45), then Most popular by house, then the trending feeds, Trending
 // this week, seasonal picks, the men's and women's top scents, and the
 // search link.
 // The intent is that tapping Library in the nav lands a user on a
@@ -26,6 +27,7 @@ import { TopScentsForMen, TopScentsForWomen } from "@/components/top-scents";
 import { SaveMoney } from "@/components/save-money";
 import { TrendingSection } from "@/components/trending-section";
 import { PopularByHouse } from "@/components/popular-by-house";
+import { FindFragranceSection } from "@/components/find-fragrance-section";
 
 export const metadata: Metadata = {
   title: "Library · Spritz",
@@ -132,6 +134,10 @@ export default function LibraryHubPage() {
           </Link>
         </div>
       </section>
+
+      {/* Find a fragrance: filter the catalog by gender, house, family
+          and notes; the button opens /find. Right under Browse (D45). */}
+      <FindFragranceSection surface="library" />
 
       {/* Most popular by house — the top 5 houses (by depth of their
           10 best fragrances' popularity scores), each with a ranked

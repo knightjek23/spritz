@@ -153,7 +153,12 @@ const FAMILIES = FAMILY_ORDER.filter((f) => f !== "other").map((slug) => ({
 }));
 
 /** Notes the query is typing. Empty on any failure; the row is additive. */
-export async function findNotes(q: string, supabase: SupabaseClient<Database>): Promise<NoteHit[]> {
+export async function findNotes(
+  q: string,
+  supabase: SupabaseClient<Database>,
+  /** Most rows to return. The search typeahead shows 2; Find a fragrance asks for more. */
+  limit: number = MAX_NOTES,
+): Promise<NoteHit[]> {
   const qw = words(q);
   if (qw.length === 0) return [];
   if (qw.length === 1 && qw[0].length < 3) return [];
@@ -167,7 +172,7 @@ export async function findNotes(q: string, supabase: SupabaseClient<Database>): 
       const be = exactMatch(joined, b.forms) ? 1 : 0;
       return be - ae || b.hit.count - a.hit.count || a.hit.name.localeCompare(b.hit.name);
     });
-    return hits.slice(0, MAX_NOTES).map((n) => n.hit);
+    return hits.slice(0, limit).map((n) => n.hit);
   } catch {
     return [];
   }

@@ -88,7 +88,12 @@ async function loadIndex(supabase: SupabaseClient<Database>): Promise<HouseIndex
  * comes first; at most MAX_HOUSES. Empty on any failure — the house row is
  * additive and must never take the search down.
  */
-export async function findHouses(q: string, supabase: SupabaseClient<Database>): Promise<HouseHit[]> {
+export async function findHouses(
+  q: string,
+  supabase: SupabaseClient<Database>,
+  /** Most rows to return. The search typeahead shows 2; Find a fragrance asks for more. */
+  limit: number = MAX_HOUSES,
+): Promise<HouseHit[]> {
   const qw = words(q);
   if (qw.length === 0) return [];
   // A single letter or two matches half the catalog; wait for a real prefix.
@@ -110,7 +115,7 @@ export async function findHouses(q: string, supabase: SupabaseClient<Database>):
       const be = words(b.name).join(" ") === joined ? 1 : 0;
       return be - ae || b.count - a.count;
     });
-    return hits.slice(0, MAX_HOUSES);
+    return hits.slice(0, limit);
   } catch {
     return [];
   }

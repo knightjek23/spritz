@@ -52,7 +52,12 @@ export type AnalyticsEvent =
   // "More fragrance shops nearby" opened the maps app (spec 12.3). Props: { method }.
   | "nearby_more_shops_clicked"
   // "Call" on a select-stores row (spec 12.1). Props: { retailer }.
-  | "nearby_call_clicked";
+  | "nearby_call_clicked"
+  // Find a fragrance (D45). Slugs and counts only, nothing typed by hand.
+  // find_searched { genders, houses, families, notes, results?, surface: "home" | "library" | "find" }
+  // find_result_opened { fragrance_id, position, close_match }
+  | "find_searched"
+  | "find_result_opened";
 
 export function track(event: AnalyticsEvent, props: Record<string, unknown> = {}) {
   ph()?.capture(event, props);

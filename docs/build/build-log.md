@@ -440,3 +440,30 @@ The first purge run failed to seed a photo. `listBuckets()` returned only `bottl
   1. `npm run db:migrate` (0048), before the push
   2. Push to `main`; Vercel registers the crons on deploy
   3. Check Settings > Cron Jobs lists 25 entries.
+
+## Analytics: wear_logged and push_sent (2026-12-11, D44)
+
+- **Built:**
+  - `lib/wear-analytics.ts` (pure props rule) and the capture in `app/api/wear/route.ts`. The upsert now selects inserted rows so duplicates are detected.
+  - `reportPushSent()` in `lib/push-deliver.ts`, called from `deliver()`, `lib/push-scan-followup.ts` and `lib/push-trial.ts`.
+- **Checked:** `tsc --noEmit` clean, `next build` clean, `test:push-campaigns` 22 (4 new), `test:push-schedule` 13.
+- **Not checked:** events arriving in PostHog from production. That will show after deploy.
+
+## Find a fragrance (2026-12-11, D45)
+
+- **Built:**
+  - Query: `supabase/migrations/0053_find_fragrances_filtered.sql`, one function, no table changes. Reuses `house_slug()` and `normalize_family()`.
+  - Server: `lib/find.ts` (URL to filters, filters to the function, popular notes, the empty-state suggestion) and `lib/find-shared.ts` (types and helpers the client can import).
+  - Routes: `GET /api/find` (a page of 50, or `?count=1` for the button) and `GET /api/find/suggest` (house and note typeahead). Public, edge-cached, rate limited.
+  - Components: `components/find-fragrance.tsx` (the panel and the Home/Library section), `components/find-fragrance-section.tsx` (server wrapper that reads the popular notes), `components/find-results.tsx`, `app/find/page.tsx`.
+  - Placement: one line each in `app/library/page.tsx` and `components/for-you-feed.tsx`.
+  - Small edits: an optional `limit` on `findNotes` and `findHouses`; the function's types in `database.types.ts`; `find_searched` and `find_result_opened` in `lib/analytics.ts`.
+- **Checked:**
+  - `tsc --noEmit` clean, `check:server-onclick` clean.
+  - The SQL function, run on an in-memory Postgres with 8 made-up bottles and stand-ins for `house_slug()` and `normalize_family()`: 12 cases covering each filter, exact and close groups, paging and the counts.
+  - The panel and results components, run in a browser against canned API answers: comma entry, typeahead, pills, limits, the count on the button, the URL it opens, the analytics event, Clear all. No console errors.
+- **Not checked:** `next build`; anything against the real database (the function has not run on real data, and `house_slug()` and `normalize_family()` were stand-ins); the page on a device; the two placements inside the real Home and Library pages.
+- **Josh:**
+  1. `npm run db:migrate` (0053), before the push. Until it runs, the section shows but the count and every search fail.
+  2. `rm -rf .next` then `npx next build`.
+  3. Commit and push. Nothing is committed; the changes sit in the working tree next to the D44 work.
