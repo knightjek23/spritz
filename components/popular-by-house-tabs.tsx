@@ -10,9 +10,10 @@
 // chip, same snap behavior). The scroller's title is the active house
 // name, which doubles as the tab panel heading.
 //
-// The selected pill uses ink-on-cream inversion rather than a color
-// swatch — house tabs are navigation state, not category coding like
-// family pills.
+// The selected pill is emerald with cream text, the same selected state
+// as the Men / Women toggles and the Find a fragrance gender pills. Every
+// filter pill in the app is 32px tall (h-8). House tabs are navigation
+// state, so they do not take a colour swatch like family and note pills.
 
 import { useState } from "react";
 import Link from "next/link";
@@ -55,8 +56,8 @@ export function PopularByHouseTabs({ groups }: { groups: HouseGroup[] }) {
                 onClick={() => setActiveIndex(i)}
                 className={
                   selected
-                    ? "px-4 py-2 text-sm rounded-full bg-ink text-cream transition whitespace-nowrap"
-                    : "px-4 py-2 text-sm rounded-full bg-paper border border-ink/10 text-ink hover:brightness-95 transition whitespace-nowrap"
+                    ? "inline-flex h-8 items-center px-4 text-sm rounded-full border bg-emerald border-emerald text-cream transition whitespace-nowrap"
+                    : "inline-flex h-8 items-center px-4 text-sm rounded-full bg-paper border border-ink/10 text-ink hover:brightness-95 transition whitespace-nowrap"
                 }
               >
                 {g.house}

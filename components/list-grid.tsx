@@ -64,7 +64,7 @@ export function ListGrid({
                 aria-selected={selected}
                 onClick={() => pick(s)}
                 className={
-                  "w-24 py-2 text-sm text-center rounded-full border transition " +
+                  "w-24 h-8 inline-flex items-center justify-center text-sm rounded-full border transition " +
                   (selected
                     ? "bg-emerald border-emerald text-cream"
                     : "bg-paper border-ink/10 text-ink hover:brightness-95")
