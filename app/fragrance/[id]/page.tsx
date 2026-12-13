@@ -44,7 +44,11 @@ import type { Fragrance } from "@/lib/types";
 // into the HTML and the edge can cache it. This page type is the app's
 // core SEO surface; it used to be force-dynamic just for the save
 // buttons, which made every crawler hit a full SSR + auth + DB pass.
-export const revalidate = 3600;
+// 24 hours (was 1): catalog data and retailer offers change at most daily,
+// and with ~11K pages a shorter window meant crawlers re-rendered pages
+// almost every visit (2026-12-12: a ClaudeBot crawl cost 11K invocations
+// in 25 minutes). A data fix can still go live at once by redeploying.
+export const revalidate = 86400;
 
 // Pre-render only the most popular fragrances at build; everything else
 // renders on first request and is then cached by ISR (identical SEO
