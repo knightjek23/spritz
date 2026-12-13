@@ -2,8 +2,10 @@
 //
 // The system sheet is requested through @capacitor-community/in-app-review
 // after a user has just had a win: their 3rd successful scan, their 2nd
-// shelf save, or their 5th fragrance page. Whichever milestone lands first
-// asks; the round then resets so the next ask needs a fresh milestone.
+// shelf save (from any add path), their 5th fragrance page, or their 3rd
+// day logged in "What are you wearing" (asked as the streak card closes,
+// the happiest moment in the app). Whichever milestone lands first asks;
+// the round then resets so the next ask needs a fresh milestone.
 //
 // Guards, from Apple's guidance and common practice (docs/build/build-log
 // 2026-09-24): native shell on a build that ships the plugin; installed at
@@ -24,7 +26,7 @@ const KEY = "spritz.review.v1";
 /** First shell build that includes the in-app-review plugin. */
 const MIN_BUILD: Record<"ios" | "android", number> = { ios: 4, android: 3 };
 
-export const MILESTONES = { scans: 3, shelfAdds: 2, lookups: 5 } as const;
+export const MILESTONES = { scans: 3, shelfAdds: 2, lookups: 5, wears: 3 } as const;
 const MIN_INSTALL_DAYS = 3;
 const MIN_DISTINCT_DAYS = 2;
 const COOLDOWN_DAYS = 60;
@@ -40,6 +42,8 @@ interface ReviewState {
   scans: number;
   shelfAdds: number;
   lookups: number;
+  /** Days logged in "What are you wearing" this round. */
+  wears: number;
   lastScanMissed: boolean;
   /** Timestamps of asks, newest last, trimmed to the last 365 days. */
   asks: number[];
@@ -56,6 +60,7 @@ function read(): ReviewState {
     scans: 0,
     shelfAdds: 0,
     lookups: 0,
+    wears: 0,
     lastScanMissed: false,
     asks: [],
   };
@@ -103,6 +108,14 @@ export function recordShelfAdd(): void {
   write(s);
 }
 
+/** A day's first wear log (called when the streak card shows). */
+export function recordWear(): void {
+  if (!isNativeApp()) return;
+  const s = read();
+  s.wears += 1;
+  write(s);
+}
+
 export function recordLookup(): void {
   if (!isNativeApp()) return;
   const s = read();
@@ -131,7 +144,8 @@ function milestoneHit(s: ReviewState): boolean {
   return (
     s.scans >= MILESTONES.scans ||
     s.shelfAdds >= MILESTONES.shelfAdds ||
-    s.lookups >= MILESTONES.lookups
+    s.lookups >= MILESTONES.lookups ||
+    s.wears >= MILESTONES.wears
   );
 }
 
@@ -175,6 +189,7 @@ export async function maybeRequestReview(): Promise<boolean> {
   latest.scans = 0;
   latest.shelfAdds = 0;
   latest.lookups = 0;
+  latest.wears = 0;
   write(latest);
   return true;
 }

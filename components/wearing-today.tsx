@@ -26,6 +26,7 @@ import { BottleImage } from "@/components/bottle-image";
 import { StreakToast } from "@/components/streak-toast";
 import { CheckinOffer } from "@/components/checkin-offer";
 import { streakEndingOn } from "@/lib/streak";
+import { maybeRequestReview, recordWear } from "@/lib/review-prompt";
 import type { OwnedBottle, WearEntry } from "@/lib/wear-log";
 
 function localDay(d = new Date()): string {
@@ -124,7 +125,10 @@ export function WearingToday({
       setEntries(json.entries);
       setStreak(json.streak);
       // The streak toast fires once per day, on the first log.
-      if (json.firstToday) setToast({ streak: json.streak, returning: json.returning });
+      if (json.firstToday) {
+        setToast({ streak: json.streak, returning: json.returning });
+        recordWear();
+      }
       setPicking(false);
       setQuery("");
       // The router keeps a client-side copy of this page from before the
@@ -191,7 +195,13 @@ export function WearingToday({
         <StreakToast
           streak={toast.streak}
           returning={toast.returning}
-          onClose={() => setToast(null)}
+          onClose={() => {
+            setToast(null);
+            // Ask for a rating as the streak card goes away, if a milestone
+            // and every guard in lib/review-prompt allow it. Never on top of
+            // the card itself.
+            void maybeRequestReview();
+          }}
         />
       )}
 

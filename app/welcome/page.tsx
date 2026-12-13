@@ -27,6 +27,7 @@ import { SearchAutocomplete } from "@/components/search-autocomplete";
 import type { Fragrance } from "@/lib/types";
 import { SpritzLoader } from "@/components/spritz-loader";
 import { track } from "@/lib/analytics";
+import { recordShelfAdd } from "@/lib/review-prompt";
 import { acquisitionAsked } from "@/lib/acquisition";
 import { AcquisitionQuestion } from "@/components/acquisition-question";
 import { GenderQuestion } from "@/components/gender-question";
@@ -181,6 +182,7 @@ function WelcomeInner() {
       results.forEach((r, i) => {
         if (r.status === "fulfilled" && r.value.ok) {
           track("shelf_item_added", { fragrance_id: picks[i].id, status: "own", source: "onboarding" });
+          recordShelfAdd();
         }
       });
       if (failures.length === picks.length) {
