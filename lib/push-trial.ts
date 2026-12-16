@@ -23,6 +23,7 @@ import { sendApns } from "@/lib/apns";
 import { sendFcm } from "@/lib/fcm";
 import { trialPush, type TrialPushDay } from "@/lib/trial";
 import { allows, channelFor } from "@/lib/push-prefs";
+import { reportPushSent } from "@/lib/push-deliver";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -65,7 +66,7 @@ export async function runTrialReminders(opts: { onlyUserId?: string } = {}): Pro
   // 1. Everyone currently in a trial.
   let q = supabase
     .from("users")
-    .select("id, trial_ends_at, trial_used_at, push_prefs")
+    .select("id, clerk_user_id, trial_ends_at, trial_used_at, push_prefs")
     .not("trial_ends_at", "is", null)
     .gt("trial_ends_at", new Date(nowMs).toISOString())
     .limit(5000);
@@ -74,6 +75,11 @@ export async function runTrialReminders(opts: { onlyUserId?: string } = {}): Pro
   if (error) throw new Error(`users read failed: ${error.message}`);
 
   const plan = new Map<string, { step: TrialPushDay; endsAt: string; endsAtMs: number }>();
+  // Clerk ids for the push_sent analytics event (D44).
+  const clerkOf = new Map<string, string>();
+  for (const u of users ?? []) {
+    if (u.clerk_user_id) clerkOf.set(u.id, u.clerk_user_id);
+  }
   for (const u of users ?? []) {
     if (!u.trial_ends_at) continue;
     // "Trial and account" switched off in Account (D40).
@@ -155,6 +161,7 @@ export async function runTrialReminders(opts: { onlyUserId?: string } = {}): Pro
           .from("push_sends")
           .update({ apns_status: r.status, apns_reason: r.reason })
           .eq("id", sendRow.id);
+        await reportPushSent(clerkOf.get(userId), step, t.platform as "ios" | "android", r.status);
         if (r.status === 200) {
           result.sent++;
         } else {
@@ -173,6 +180,7 @@ export async function runTrialReminders(opts: { onlyUserId?: string } = {}): Pro
           .from("push_sends")
           .update({ apns_status: 0, apns_reason: msg.slice(0, 120) })
           .eq("id", sendRow.id);
+        await reportPushSent(clerkOf.get(userId), step, t.platform as "ios" | "android", 0);
       }
     }
   }

@@ -10,6 +10,34 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendApns } from "@/lib/apns";
 import { sendFcm } from "@/lib/fcm";
 import { CAP_EXEMPT_CAMPAIGNS, channelFor } from "@/lib/push-prefs";
+import { captureServer } from "@/lib/posthog-server";
+
+// Swappable for scripts/test-push-campaigns.ts; production never touches it.
+const hooks = { apns: sendApns, fcm: sendFcm, capture: captureServer };
+export function __setDeliverHooks(next: Partial<typeof hooks>): void {
+  Object.assign(hooks, next);
+}
+
+/**
+ * `push_sent` in PostHog for one notification handed to Apple or Google
+ * (D44). Keyed on the Clerk user id, the same distinct id the app's
+ * `push_opened` uses, so sent vs opened lines up per person and campaign.
+ * status 0 = transport error (never reached the provider). Never throws.
+ */
+export async function reportPushSent(
+  distinctId: string | null | undefined,
+  campaign: string,
+  platform: "ios" | "android",
+  status: number,
+): Promise<void> {
+  if (!distinctId) return;
+  await hooks.capture(distinctId, "push_sent", {
+    campaign,
+    platform,
+    delivered: status === 200,
+    status,
+  });
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = SupabaseClient<any, any, any>;
@@ -74,6 +102,8 @@ export interface Message {
   /** In-app path the tap opens. */
   path: string;
   fragranceId?: string | null;
+  /** Clerk user id, for the push_sent analytics event. */
+  distinctId?: string | null;
 }
 
 /** Send one message to every enabled token a user has. */
@@ -113,9 +143,10 @@ export async function deliver(
     try {
       const r =
         t.platform === "android"
-          ? await sendFcm(t.token, { ...payload, channelId: channelFor(msg.campaign) })
-          : await sendApns(t.token, payload);
+          ? await hooks.fcm(t.token, { ...payload, channelId: channelFor(msg.campaign) })
+          : await hooks.apns(t.token, payload);
       await supabase.from("push_sends").update({ apns_status: r.status, apns_reason: r.reason }).eq("id", row.id);
+      await reportPushSent(msg.distinctId, msg.campaign, t.platform, r.status);
       if (r.status === 200) {
         tally.sent++;
       } else {
@@ -131,6 +162,7 @@ export async function deliver(
       const m = e instanceof Error ? e.message : String(e);
       tally.details.push(`${msg.campaign}: ${provider} transport error: ${m}`);
       await supabase.from("push_sends").update({ apns_status: 0, apns_reason: m.slice(0, 120) }).eq("id", row.id);
+      await reportPushSent(msg.distinctId, msg.campaign, t.platform, 0);
     }
   }
 }

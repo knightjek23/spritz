@@ -20,6 +20,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendApns } from "@/lib/apns";
 import { sendFcm } from "@/lib/fcm";
 import { CAP_EXEMPT_CAMPAIGNS, allows, channelFor } from "@/lib/push-prefs";
+import { reportPushSent } from "@/lib/push-deliver";
 
 export const CAMPAIGN = "scan_followup";
 
@@ -121,10 +122,13 @@ export async function runScanFollowup(opts: FollowupRunOptions = {}): Promise<Fo
   // 2b. "Picks for you" switched off in Account (D40).
   const { data: prefRows } = await supabase
     .from("users")
-    .select("id, push_prefs")
+    .select("id, clerk_user_id, push_prefs")
     .in("id", [...byUser.keys()]);
+  // Clerk ids for the push_sent analytics event (D44).
+  const clerkOf = new Map<string, string>();
   for (const u of prefRows ?? []) {
     if (!allows(u.push_prefs, CAMPAIGN)) byUser.delete(u.id);
+    if (u.clerk_user_id) clerkOf.set(u.id, u.clerk_user_id);
   }
   if (byUser.size === 0) return result;
 
@@ -205,6 +209,7 @@ export async function runScanFollowup(opts: FollowupRunOptions = {}): Promise<Fo
           .from("push_sends")
           .update({ apns_status: r.status, apns_reason: r.reason })
           .eq("id", sendRow.id);
+        await reportPushSent(clerkOf.get(cand.userId), CAMPAIGN, t.platform as "ios" | "android", r.status);
 
         if (r.status === 200) {
           result.sent++;
@@ -224,6 +229,7 @@ export async function runScanFollowup(opts: FollowupRunOptions = {}): Promise<Fo
           .from("push_sends")
           .update({ apns_status: 0, apns_reason: msg.slice(0, 120) })
           .eq("id", sendRow.id);
+        await reportPushSent(clerkOf.get(cand.userId), CAMPAIGN, t.platform as "ios" | "android", 0);
       }
     }
   }

@@ -13,6 +13,8 @@
 // once per day without a second request.
 
 import { NextResponse } from "next/server";
+import { captureServer } from "@/lib/posthog-server";
+import { wearLoggedProps } from "@/lib/wear-analytics";
 import { z } from "zod";
 import { auth } from "@clerk/nextjs/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -73,12 +75,14 @@ export async function POST(req: Request) {
   const daysBefore = await wearDays(user.id);
   const firstToday = isFirstLogOfDay(daysBefore, worn_on);
 
-  const { error } = await supabase
+  // .select() returns only rows actually written: [] for a duplicate.
+  const { data: inserted, error } = await supabase
     .from("wear_log")
     .upsert(
       { user_id: user.id, fragrance_id, worn_on },
       { onConflict: "user_id,fragrance_id,worn_on", ignoreDuplicates: true },
-    );
+    )
+    .select("id");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   // Return the whole day so the client can swap state in one go.
@@ -87,6 +91,18 @@ export async function POST(req: Request) {
   // Day 1 after a broken streak reads "Welcome back"; a brand-new user's
   // first log does not.
   const returning = firstToday && streak === 1 && daysBefore.length > 0;
+
+  // D44: wear_logged in PostHog, only for a new row. Awaited (captureServer
+  // never throws and caps itself at 3 s) so a serverless freeze can't drop it.
+  const props = wearLoggedProps({
+    inserted: inserted?.length ?? 0,
+    streak,
+    firstToday,
+    returning,
+    bottlesToday: entries.length,
+  });
+  if (props) await captureServer(userId, "wear_logged", { ...props });
+
   return NextResponse.json({ entries, streak, firstToday, returning });
 }
 

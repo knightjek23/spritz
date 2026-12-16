@@ -20,6 +20,8 @@ M._resolveFilename = function (request: string, ...rest: unknown[]) {
 
 type RunHourly = typeof import("../lib/push-campaigns").runHourly;
 let runHourly: RunHourly;
+type Deliver = typeof import("../lib/push-deliver");
+let deliverMod: Deliver;
 
 type Row = Record<string, unknown>;
 type Tables = Record<string, Row[]>;
@@ -56,8 +58,25 @@ function fakeSupabase(tables: Tables, rpc: Record<string, (args: Row) => Row[]> 
     };
     return b;
   }
+  let seq = 0;
+  function from(t: string) {
+    const q = query(t) as ReturnType<typeof query> & Record<string, unknown>;
+    q.insert = (row: Row) => {
+      const withId = { id: `row-${++seq}`, ...row };
+      (tables[t] ??= []).push(withId);
+      const single = () => Promise.resolve({ data: { id: withId.id }, error: null });
+      return { select: () => ({ single }) };
+    };
+    q.update = (vals: Row) => ({
+      eq: (c: string, v: unknown) => {
+        for (const r of tables[t] ?? []) if (r[c] === v) Object.assign(r, vals);
+        return Promise.resolve({ data: null, error: null });
+      },
+    });
+    return q;
+  }
   return {
-    from: (t: string) => query(t),
+    from,
     rpc: (name: string, args: Row) => Promise.resolve({ data: rpc[name]?.(args) ?? [], error: null }),
   };
 }
@@ -101,6 +120,8 @@ const nowMs = (s: string) => Date.parse(s);
 
 async function main() {
 runHourly = (await import("../lib/push-campaigns")).runHourly;
+deliverMod = await import("../lib/push-deliver");
+const { wearLoggedProps } = await import("../lib/wear-analytics");
 // ---- check-in
 {
   const base = (): Tables => ({
@@ -261,6 +282,66 @@ runHourly = (await import("../lib/push-campaigns")).runHourly;
   r = await run(SUN_1207, t3);
   assert.equal(r.winback.sent, 0);
   ok("active 3 days ago: no win-back");
+}
+
+// ---- D44 analytics: push_sent from deliver()
+{
+  const captured: Array<{ id: string; event: string; props: Record<string, unknown> }> = [];
+  deliverMod.__setDeliverHooks({
+    capture: async (id: string, event: string, props: Record<string, unknown> = {}) => {
+      captured.push({ id, event, props });
+    },
+    apns: async () => ({ status: 200, reason: null, tokenDead: false }),
+    fcm: async () => ({ status: 404, reason: "UNREGISTERED", tokenDead: true }),
+  } as unknown as Parameters<Deliver["__setDeliverHooks"]>[0]);
+  const tables: Tables = { push_sends: [], push_tokens: [] };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const sb = fakeSupabase(tables) as any;
+  const tally = deliverMod.emptyTally();
+  await deliverMod.deliver(
+    sb,
+    "u1",
+    [
+      { id: "t-ios", user_id: "u1", token: "a", platform: "ios" },
+      { id: "t-and", user_id: "u1", token: "b", platform: "android" },
+    ],
+    { campaign: "day1_match", title: "t", body: "b", path: "/", distinctId: "user_clerk1" },
+    tally,
+  );
+  assert.equal(captured.length, 2);
+  assert.deepEqual(captured[0], {
+    id: "user_clerk1",
+    event: "push_sent",
+    props: { campaign: "day1_match", platform: "ios", delivered: true, status: 200 },
+  });
+  assert.deepEqual(captured[1].props, { campaign: "day1_match", platform: "android", delivered: false, status: 404 });
+  assert.equal(tally.sent, 1);
+  assert.equal(tables.push_sends.length, 2);
+  ok("push_sent per token, keyed on the Clerk id, with delivered + status");
+
+  captured.length = 0;
+  await deliverMod.deliver(
+    sb,
+    "u2",
+    [{ id: "t2", user_id: "u2", token: "c", platform: "ios" }],
+    { campaign: "checkin", title: "t", body: "b", path: "/" },
+    deliverMod.emptyTally(),
+  );
+  assert.equal(captured.length, 0);
+  ok("no Clerk id, no push_sent (never an anonymous person)");
+}
+
+// ---- D44 analytics: wear_logged
+{
+  assert.equal(wearLoggedProps({ inserted: 0, streak: 3, firstToday: false, returning: false, bottlesToday: 1 }), null);
+  ok("re-logging the same bottle the same day sends nothing");
+  assert.deepEqual(wearLoggedProps({ inserted: 1, streak: 4, firstToday: true, returning: false, bottlesToday: 1 }), {
+    streak: 4,
+    first_today: true,
+    returning: false,
+    bottles_today: 1,
+  });
+  ok("a new log sends streak, first_today, returning, bottles_today");
 }
 
 console.log(`\n${pass} passed`);

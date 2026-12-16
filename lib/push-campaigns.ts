@@ -53,6 +53,8 @@ type Admin = ReturnType<typeof createAdminClient>;
 
 interface Person {
   id: string;
+  /** Clerk user id: the PostHog distinct id. */
+  clerkId: string | null;
   tz: string | null;
   createdAt: string | null;
   /** Newest of users.last_active_at and the tokens' last_seen. */
@@ -105,7 +107,7 @@ async function send(ctx: Ctx, p: Person, msg: Message, out: CampaignResult): Pro
     out.details.push(`[dry] ${msg.campaign} -> ${p.id}: "${msg.title}" / "${msg.body}" -> ${msg.path}`);
     return;
   }
-  await deliver(ctx.supabase, p.id, p.tokens, msg, out);
+  await deliver(ctx.supabase, p.id, p.tokens, { ...msg, distinctId: p.clerkId }, out);
 }
 
 // ------------------------------------------------------------- context
@@ -143,7 +145,7 @@ async function loadContext(now: Date, onlyUserId: string | undefined, dryRun: bo
 
   const { data: users } = await supabase
     .from("users")
-    .select("id, timezone, created_at, last_active_at, push_prefs")
+    .select("id, clerk_user_id, timezone, created_at, last_active_at, push_prefs")
     .in("id", userIds);
   const tokens = await tokensFor(supabase, userIds);
 
@@ -159,6 +161,7 @@ async function loadContext(now: Date, onlyUserId: string | undefined, dryRun: bo
     const candidates = [active, seen ?? NaN].filter((x) => !Number.isNaN(x));
     people.set(u.id, {
       id: u.id,
+      clerkId: u.clerk_user_id ?? null,
       tz: u.timezone,
       createdAt: u.created_at,
       lastActiveMs: candidates.length ? Math.max(...candidates) : null,
