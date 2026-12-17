@@ -97,7 +97,7 @@
     {
       "name": "MOD Vanilla",
       "house": "Ariana Grande",
-      "fragrance_id": null,
+      "fragrance_id": "7a130c7a-e225-4dbb-8652-47aa0c7e2833",
       "lists": [
         "women",
         "seasonal-winter"
@@ -255,7 +255,7 @@
     {
       "name": "Eilish No. 3",
       "house": "Billie Eilish",
-      "fragrance_id": null,
+      "fragrance_id": "b03795c5-ac66-4255-ae31-51c5f29fe636",
       "lists": [
         "seasonal-spring"
       ],
@@ -270,7 +270,7 @@
     {
       "name": "Your Turn",
       "house": "Billie Eilish",
-      "fragrance_id": null,
+      "fragrance_id": "8a806b8f-6802-4064-8c20-93f77c5407ee",
       "lists": [
         "seasonal-spring"
       ],
@@ -330,7 +330,7 @@
     {
       "name": "Solar Drip",
       "house": "Boy Smells",
-      "fragrance_id": null,
+      "fragrance_id": "968ea82b-1c44-499b-8b35-62af7d40cec2",
       "lists": [
         "seasonal-spring"
       ],
@@ -360,7 +360,7 @@
     {
       "name": "Goddess",
       "house": "Burberry",
-      "fragrance_id": null,
+      "fragrance_id": "0a673c85-acd1-4c70-bb8a-936861b16913",
       "lists": [
         "women",
         "seasonal-winter"
@@ -438,7 +438,7 @@
     {
       "name": "Hero",
       "house": "Burberry",
-      "fragrance_id": null,
+      "fragrance_id": "e9bbfcda-e029-48f2-b101-ed07bcd6c668",
       "lists": [
         "men",
         "seasonal-spring"
@@ -454,7 +454,7 @@
     {
       "name": "Hero Eau de Parfum",
       "house": "Burberry",
-      "fragrance_id": null,
+      "fragrance_id": "79f0ee09-5a9f-4be1-9f22-6ac46b1cea09",
       "lists": [
         "men"
       ],
@@ -469,7 +469,7 @@
     {
       "name": "Hero Parfum",
       "house": "Burberry",
-      "fragrance_id": null,
+      "fragrance_id": "65c14eb2-1966-4414-904d-324e0adc9f3e",
       "lists": [
         "men",
         "seasonal-spring"
@@ -595,7 +595,7 @@
     {
       "name": "CK One Shock for Him",
       "house": "Calvin Klein",
-      "fragrance_id": null,
+      "fragrance_id": "45e17eeb-c86e-497a-8da6-d4c824811ca3",
       "lists": [
         "men",
         "seasonal-winter"
@@ -641,7 +641,7 @@
     {
       "name": "Good Girl Jasmine Absolute",
       "house": "Carolina Herrera",
-      "fragrance_id": null,
+      "fragrance_id": "90f67c0d-6e3e-4865-b56a-55941e746f72",
       "lists": [
         "seasonal-winter"
       ],
@@ -656,7 +656,7 @@
     {
       "name": "La Bomba",
       "house": "Carolina Herrera",
-      "fragrance_id": null,
+      "fragrance_id": "63722dfe-1d5f-4ee3-b780-0dd26b954854",
       "lists": [
         "women",
         "seasonal-spring"
@@ -795,7 +795,7 @@
     {
       "name": "Coco Mademoiselle Crush Absolu",
       "house": "Chanel",
-      "fragrance_id": null,
+      "fragrance_id": "8def81c8-bed9-4c6a-a909-de325014c9a2",
       "lists": [
         "seasonal-winter"
       ],
@@ -902,7 +902,7 @@
     {
       "name": "Absolu Aventus",
       "house": "Creed",
-      "fragrance_id": null,
+      "fragrance_id": "ac7aa7ac-9080-450c-b13d-a767cbef0a94",
       "lists": [
         "men"
       ],
@@ -944,7 +944,7 @@
     {
       "name": "Bois du Portugal",
       "house": "Creed",
-      "fragrance_id": null,
+      "fragrance_id": "7ffb7233-870c-4323-b049-5fa2982a45a6",
       "lists": [
         "men",
         "seasonal-winter"
@@ -975,7 +975,7 @@
     {
       "name": "Royal Oud",
       "house": "Creed",
-      "fragrance_id": null,
+      "fragrance_id": "eef3e853-06f7-4e0e-9b8b-6cbb49cbe4a1",
       "lists": [
         "men",
         "seasonal-winter"
@@ -1008,7 +1008,7 @@
     {
       "name": "Viking",
       "house": "Creed",
-      "fragrance_id": null,
+      "fragrance_id": "e86ada53-3561-408e-b64b-53cb18ad0a26",
       "lists": [
         "men",
         "seasonal-winter"
@@ -1167,7 +1167,7 @@
     {
       "name": "Bois Talisman",
       "house": "Dior",
-      "fragrance_id": null,
+      "fragrance_id": "3ebd9b82-5b58-477a-896f-af53b729c5be",
       "lists": [
         "seasonal-winter"
       ],
@@ -1182,7 +1182,7 @@
     {
       "name": "Dior Homme",
       "house": "Dior",
-      "fragrance_id": null,
+      "fragrance_id": "8a6e9a8f-fe30-46c4-aaad-4872c88277ab",
       "lists": [
         "men"
       ],
@@ -1197,7 +1197,7 @@
     {
       "name": "Dior Homme Intense",
       "house": "Dior",
-      "fragrance_id": null,
+      "fragrance_id": "ab833406-8336-46df-bd7c-8e89f3fe3c9a",
       "lists": [
         "men",
         "seasonal-winter"
@@ -1228,7 +1228,7 @@
     {
       "name": "Dior Homme Sport",
       "house": "Dior",
-      "fragrance_id": null,
+      "fragrance_id": "7c0dbc77-1d28-4e56-b671-2a8438be3461",
       "lists": [
         "men",
         "seasonal-spring"
@@ -1259,7 +1259,7 @@
     {
       "name": "New Look",
       "house": "Dior",
-      "fragrance_id": null,
+      "fragrance_id": "e223f766-b4b8-4ff3-b7fe-30214e6fb8e1",
       "lists": [
         "men",
         "seasonal-spring"
@@ -1384,7 +1384,7 @@
     {
       "name": "Dolce & Gabbana Pour Homme",
       "house": "Dolce & Gabbana",
-      "fragrance_id": "6d03ffff-2f62-4840-ab69-02f5650f5ad8",
+      "fragrance_id": "ecc73e38-4106-4951-94f0-a9072bd64e1c",
       "lists": [
         "men",
         "seasonal-fall"
@@ -1400,7 +1400,7 @@
     {
       "name": "K Eau de Parfum Intense",
       "house": "Dolce & Gabbana",
-      "fragrance_id": null,
+      "fragrance_id": "538a1c8b-9ef0-42b1-8269-eeb38d6c6ac3",
       "lists": [
         "men",
         "seasonal-winter"
@@ -1416,7 +1416,7 @@
     {
       "name": "Light Blue",
       "house": "Dolce & Gabbana",
-      "fragrance_id": null,
+      "fragrance_id": "d0e9b3ac-e690-42ee-9332-619c2169b9ce",
       "lists": [
         "women"
       ],
@@ -1489,7 +1489,7 @@
     {
       "name": "Your Devotion Eau de Parfum Intense",
       "house": "Dolce & Gabbana",
-      "fragrance_id": "13335fce-be2d-44c0-ab92-9ab489394807",
+      "fragrance_id": "745b5595-5092-4528-bd08-a9cead3f6d38",
       "lists": [
         "women"
       ],
@@ -1536,7 +1536,7 @@
     {
       "name": "Eternal Aura",
       "house": "Elizabeth Arden",
-      "fragrance_id": null,
+      "fragrance_id": "13314785-24ea-4056-8740-c13891a0d5c0",
       "lists": [
         "women",
         "seasonal-spring"
@@ -1568,7 +1568,7 @@
     {
       "name": "Isla Sirena",
       "house": "Ellis Brooklyn",
-      "fragrance_id": null,
+      "fragrance_id": "a02c4e72-6e1c-4ac7-819b-100dd76f2574",
       "lists": [
         "seasonal-spring"
       ],
@@ -1598,7 +1598,7 @@
     {
       "name": "Power of You",
       "house": "Emporio Armani",
-      "fragrance_id": null,
+      "fragrance_id": "41d17e80-2e7b-4a51-a631-b601d40b4c77",
       "lists": [
         "seasonal-spring"
       ],
@@ -1669,7 +1669,7 @@
     {
       "name": "Beautiful",
       "house": "Estée Lauder",
-      "fragrance_id": null,
+      "fragrance_id": "6ecbdcf7-955c-4520-979c-b56c7dbc4291",
       "lists": [
         "women"
       ],
@@ -1716,7 +1716,7 @@
     {
       "name": "Contre-Jour",
       "house": "Frédéric Malle",
-      "fragrance_id": null,
+      "fragrance_id": "904e1640-6c6c-4994-aa3c-42c83ce82a89",
       "lists": [
         "seasonal-spring"
       ],
@@ -1731,7 +1731,7 @@
     {
       "name": "Portrait of a Lady",
       "house": "Frédéric Malle",
-      "fragrance_id": null,
+      "fragrance_id": "0a58ce74-3631-4951-8f3c-63af7bf09362",
       "lists": [
         "seasonal-winter",
         "seasonal-spring"
@@ -1773,7 +1773,7 @@
     {
       "name": "Armani Code Absolu",
       "house": "Giorgio Armani",
-      "fragrance_id": null,
+      "fragrance_id": "7187055e-c5dd-44ae-af3c-1b88eac75d24",
       "lists": [
         "men",
         "seasonal-winter"
@@ -1805,7 +1805,7 @@
     {
       "name": "You Doux",
       "house": "Glossier",
-      "fragrance_id": null,
+      "fragrance_id": "ea497377-07f4-491b-9d45-94457395ee1e",
       "lists": [
         "women",
         "seasonal-fall"
@@ -1821,7 +1821,7 @@
     {
       "name": "You Fleur",
       "house": "Glossier",
-      "fragrance_id": null,
+      "fragrance_id": "449ded8c-6f8c-4737-96a1-92c0dfd4f6e3",
       "lists": [
         "seasonal-spring"
       ],
@@ -1836,7 +1836,7 @@
     {
       "name": "You Soie",
       "house": "Glossier",
-      "fragrance_id": null,
+      "fragrance_id": "e3be0ef2-31c8-444e-a13b-af7f7be93336",
       "lists": [
         "seasonal-spring"
       ],
@@ -1856,7 +1856,7 @@
     {
       "name": "Flora Gorgeous Gardenia",
       "house": "Gucci",
-      "fragrance_id": null,
+      "fragrance_id": "cc5b87ee-07d0-4b0a-a15a-97bd98e50bc2",
       "lists": [
         "seasonal-spring"
       ],
@@ -1887,7 +1887,7 @@
     {
       "name": "Guilty Pour Homme",
       "house": "Gucci",
-      "fragrance_id": null,
+      "fragrance_id": "2905bbb5-397e-475b-a80a-4b12b8faee40",
       "lists": [
         "men"
       ],
@@ -1907,7 +1907,7 @@
     {
       "name": "Guilty Pour Homme Eau de Parfum",
       "house": "Gucci",
-      "fragrance_id": null,
+      "fragrance_id": "f91b2f70-835b-4bf8-bc4c-64dd9d654e5c",
       "lists": [
         "men"
       ],
@@ -1952,7 +1952,7 @@
     {
       "name": "The Voice of the Snake",
       "house": "Gucci",
-      "fragrance_id": null,
+      "fragrance_id": "823980f2-cf27-487f-bf47-a3081a174a1f",
       "lists": [
         "seasonal-fall"
       ],
@@ -1983,7 +1983,7 @@
     {
       "name": "Pêche Mirage",
       "house": "Guerlain",
-      "fragrance_id": null,
+      "fragrance_id": "8aee2efe-9e8b-4736-972d-c32bfe3eedd8",
       "lists": [
         "seasonal-spring"
       ],
@@ -2013,7 +2013,7 @@
     {
       "name": "London 1983",
       "house": "Henry Rose",
-      "fragrance_id": null,
+      "fragrance_id": "102241db-cea3-4125-8b70-1bdd2a0a1a24",
       "lists": [
         "seasonal-spring"
       ],
@@ -2028,7 +2028,7 @@
     {
       "name": "Ripe",
       "house": "Henry Rose",
-      "fragrance_id": null,
+      "fragrance_id": "04837d5e-c8e3-47a3-a7dc-8ac502fb9386",
       "lists": [
         "seasonal-spring"
       ],
@@ -2058,7 +2058,7 @@
     {
       "name": "H24 Herbes Vives",
       "house": "Hermès",
-      "fragrance_id": null,
+      "fragrance_id": "b65764a9-e49a-46d7-b0c4-54ad877cbb71",
       "lists": [
         "men",
         "seasonal-spring"
@@ -2202,7 +2202,7 @@
     {
       "name": "Le Beau Paradise Garden",
       "house": "Jean Paul Gaultier",
-      "fragrance_id": null,
+      "fragrance_id": "2d800871-d803-471d-84a1-e99fb237553c",
       "lists": [
         "men",
         "seasonal-spring"
@@ -2269,7 +2269,7 @@
     {
       "name": "Ginger Biscuit",
       "house": "Jo Malone London",
-      "fragrance_id": null,
+      "fragrance_id": "f92d4f0f-5203-4a4b-93c3-1798a9c0a0fb",
       "lists": [
         "seasonal-winter"
       ],
@@ -2284,7 +2284,7 @@
     {
       "name": "Myrrh & Tonka",
       "house": "Jo Malone London",
-      "fragrance_id": null,
+      "fragrance_id": "b5e4b4d8-4bb8-4dfe-9f8e-2697e27a632e",
       "lists": [
         "men"
       ],
@@ -2346,7 +2346,7 @@
     {
       "name": "Ode to Dullness",
       "house": "Juliette Has a Gun",
-      "fragrance_id": null,
+      "fragrance_id": "c67f19bb-b40f-4314-b9e6-889188451e02",
       "lists": [
         "seasonal-spring"
       ],
@@ -2361,7 +2361,7 @@
     {
       "name": "Kate Spade New York",
       "house": "Kate Spade New York",
-      "fragrance_id": null,
+      "fragrance_id": "1f9ab3d8-9bc9-4512-93ee-234412068efd",
       "lists": [
         "women"
       ],
@@ -2434,7 +2434,7 @@
     {
       "name": "Apple Brandy on the Rocks",
       "house": "Kilian",
-      "fragrance_id": null,
+      "fragrance_id": "b19293ff-0e63-4876-8588-d62aed1b8f6b",
       "lists": [
         "men",
         "seasonal-winter"
@@ -2450,7 +2450,7 @@
     {
       "name": "Forbidden Games",
       "house": "Kilian",
-      "fragrance_id": null,
+      "fragrance_id": "806c04f7-20a2-4ec9-b379-7a6ef1d505a8",
       "lists": [
         "seasonal-spring"
       ],
@@ -2533,7 +2533,7 @@
     {
       "name": "La Vie Est Belle",
       "house": "Lancôme",
-      "fragrance_id": null,
+      "fragrance_id": "13d0f09e-1b43-4a2d-876b-24f13848e615",
       "lists": [
         "women"
       ],
@@ -2548,7 +2548,7 @@
     {
       "name": "La Vie Est Belle L'Elixir",
       "house": "Lancôme",
-      "fragrance_id": null,
+      "fragrance_id": "8a1e572f-e473-4a38-ae34-5098602c4da4",
       "lists": [
         "seasonal-spring"
       ],
@@ -2563,7 +2563,7 @@
     {
       "name": "Khamrah Waha",
       "house": "Lattafa",
-      "fragrance_id": null,
+      "fragrance_id": "917e9cf1-99eb-44ba-8fc9-eb31b1a1de13",
       "lists": [
         "women"
       ],
@@ -2619,7 +2619,7 @@
     {
       "name": "Violette 30",
       "house": "Le Labo",
-      "fragrance_id": null,
+      "fragrance_id": "e69d0b69-5e5f-4b67-a369-6c66326d0f86",
       "lists": [
         "seasonal-spring"
       ],
@@ -2680,7 +2680,7 @@
     {
       "name": "Ambre Levant",
       "house": "Louis Vuitton",
-      "fragrance_id": null,
+      "fragrance_id": "37bd9a7c-f936-41f8-b792-23678ac6f6c8",
       "lists": [
         "seasonal-spring"
       ],
@@ -2695,7 +2695,7 @@
     {
       "name": "eLVes",
       "house": "Louis Vuitton",
-      "fragrance_id": null,
+      "fragrance_id": "7cb96504-b601-440d-b9c6-21cf0860e059",
       "lists": [
         "seasonal-spring"
       ],
@@ -2740,7 +2740,7 @@
     {
       "name": "Baccarat Rouge 540",
       "house": "Maison Francis Kurkdjian",
-      "fragrance_id": null,
+      "fragrance_id": "c8efa9e2-34ff-4a97-ac17-620dbf35e16d",
       "lists": [
         "men"
       ],
@@ -2755,7 +2755,7 @@
     {
       "name": "Baccarat Rouge 540 Extrait de Parfum",
       "house": "Maison Francis Kurkdjian",
-      "fragrance_id": null,
+      "fragrance_id": "2d89d150-e196-4afe-a4d5-07adac4836cd",
       "lists": [
         "men"
       ],
@@ -2770,7 +2770,7 @@
     {
       "name": "Grand Soir",
       "house": "Maison Francis Kurkdjian",
-      "fragrance_id": null,
+      "fragrance_id": "4c816b21-a7e4-49e4-921c-47435cb8fc45",
       "lists": [
         "men"
       ],
@@ -2800,7 +2800,7 @@
     {
       "name": "No.04 Bois de Balincourt",
       "house": "Maison Louis Marie",
-      "fragrance_id": null,
+      "fragrance_id": "5f751439-979f-4e88-8d9d-9083728a479e",
       "lists": [
         "women",
         "seasonal-fall"
@@ -2816,7 +2816,7 @@
     {
       "name": "Replica Bubble Bath",
       "house": "Maison Margiela",
-      "fragrance_id": null,
+      "fragrance_id": "70081c1b-321a-4e10-aa94-d1a7fba98d68",
       "lists": [
         "women",
         "seasonal-fall"
@@ -2832,7 +2832,7 @@
     {
       "name": "Replica Chasing Sunsets",
       "house": "Maison Margiela",
-      "fragrance_id": null,
+      "fragrance_id": "743316e6-c430-4419-9d56-96d9469fbfdb",
       "lists": [
         "seasonal-spring"
       ],
@@ -2847,7 +2847,7 @@
     {
       "name": "Replica Springtime in a Park",
       "house": "Maison Margiela",
-      "fragrance_id": null,
+      "fragrance_id": "1b3d3209-7524-435b-964c-f6f91d04a5a1",
       "lists": [
         "seasonal-spring"
       ],
@@ -2900,7 +2900,7 @@
     {
       "name": "Choco Violette",
       "house": "Mancera",
-      "fragrance_id": null,
+      "fragrance_id": "577626aa-5fd7-44d4-80c2-de795300fdc8",
       "lists": [
         "seasonal-winter"
       ],
@@ -2915,7 +2915,7 @@
     {
       "name": "Crystal Saffron",
       "house": "Matière Première",
-      "fragrance_id": null,
+      "fragrance_id": "3027fa01-31ed-4101-94f9-8bfb9f3364fd",
       "lists": [
         "seasonal-spring"
       ],
@@ -2930,7 +2930,7 @@
     {
       "name": "Vanilla Powder",
       "house": "Matière Première",
-      "fragrance_id": null,
+      "fragrance_id": "4094692c-4be9-4376-85b6-8b9582df01f1",
       "lists": [
         "seasonal-winter"
       ],
@@ -2981,7 +2981,7 @@
     {
       "name": "Wonderlust",
       "house": "Michael Kors",
-      "fragrance_id": null,
+      "fragrance_id": "961fcdcb-d322-4557-b7d0-df5722da180d",
       "lists": [
         "women"
       ],
@@ -3026,7 +3026,7 @@
     {
       "name": "Oudmazing",
       "house": "Montale",
-      "fragrance_id": null,
+      "fragrance_id": "2fc9e8c4-34e5-4dca-b302-69b346bc7cf8",
       "lists": [
         "men"
       ],
@@ -3094,7 +3094,7 @@
     {
       "name": "A*Men",
       "house": "Mugler",
-      "fragrance_id": null,
+      "fragrance_id": "581da6af-f0d9-44c4-8774-b1f53883e1d2",
       "lists": [
         "men",
         "seasonal-winter"
@@ -3110,7 +3110,7 @@
     {
       "name": "Alien",
       "house": "Mugler",
-      "fragrance_id": null,
+      "fragrance_id": "a39a2209-45b4-4028-8b29-cd09fdfea6fb",
       "lists": [
         "women",
         "seasonal-winter"
@@ -3249,7 +3249,7 @@
     {
       "name": "Bella Blanca",
       "house": "Oscar de la Renta",
-      "fragrance_id": null,
+      "fragrance_id": "a72617a1-51e4-4c26-ba28-2edcc37b8bd3",
       "lists": [
         "women"
       ],
@@ -3264,7 +3264,7 @@
     {
       "name": "Althaïr",
       "house": "Parfums de Marly",
-      "fragrance_id": null,
+      "fragrance_id": "47298164-0f77-4ec4-bf9c-c9ab28eb96aa",
       "lists": [
         "women",
         "seasonal-fall"
@@ -3301,7 +3301,7 @@
     {
       "name": "Athénaïs",
       "house": "Parfums de Marly",
-      "fragrance_id": null,
+      "fragrance_id": "a72dbc08-d3fa-4069-8f37-b6b1ce623eb0",
       "lists": [
         "seasonal-spring"
       ],
@@ -3316,7 +3316,7 @@
     {
       "name": "Carlisle",
       "house": "Parfums de Marly",
-      "fragrance_id": null,
+      "fragrance_id": "3c01ba7a-4d27-476d-b086-df8279c72ee5",
       "lists": [
         "men",
         "seasonal-winter"
@@ -3332,7 +3332,7 @@
     {
       "name": "Delina Exclusif",
       "house": "Parfums de Marly",
-      "fragrance_id": null,
+      "fragrance_id": "8fd2f3ff-1695-488b-92ab-194ff100dc93",
       "lists": [
         "women",
         "seasonal-spring"
@@ -3363,7 +3363,7 @@
     {
       "name": "Galloway",
       "house": "Parfums de Marly",
-      "fragrance_id": null,
+      "fragrance_id": "6a72a212-4eac-421e-942b-b625e4c69328",
       "lists": [
         "men",
         "seasonal-spring"
@@ -3395,7 +3395,7 @@
     {
       "name": "Halfeti",
       "house": "Penhaligon's",
-      "fragrance_id": null,
+      "fragrance_id": "ae68fc0c-60a6-4f4f-8463-6a7650c9faf1",
       "lists": [
         "men",
         "seasonal-winter"
@@ -3442,7 +3442,7 @@
     {
       "name": "Honey Moon",
       "house": "Phlur",
-      "fragrance_id": null,
+      "fragrance_id": "16c8e1d6-38ed-4305-a2af-10fdbfb0e422",
       "lists": [
         "seasonal-spring"
       ],
@@ -3500,7 +3500,7 @@
     {
       "name": "L'Homme",
       "house": "Prada",
-      "fragrance_id": null,
+      "fragrance_id": "337a8d70-187b-4d3e-add8-2ccb99cb1c70",
       "lists": [
         "men"
       ],
@@ -3515,7 +3515,7 @@
     {
       "name": "Paradigme",
       "house": "Prada",
-      "fragrance_id": null,
+      "fragrance_id": "288b9cf0-9947-40fc-b80a-b100684909c3",
       "lists": [
         "men"
       ],
@@ -3530,7 +3530,7 @@
     {
       "name": "Paradigme Le Parfum",
       "house": "Prada",
-      "fragrance_id": null,
+      "fragrance_id": "c1db44fc-134f-414e-a9dc-70ef889d8cb0",
       "lists": [
         "men"
       ],
@@ -3597,7 +3597,7 @@
     {
       "name": "1 Million",
       "house": "Rabanne",
-      "fragrance_id": null,
+      "fragrance_id": "efbb9cdb-e4fc-43bd-9a1e-14bec44bf3ba",
       "lists": [
         "men",
         "seasonal-winter"
@@ -3634,7 +3634,7 @@
     {
       "name": "1 Million Elixir",
       "house": "Rabanne",
-      "fragrance_id": null,
+      "fragrance_id": "30aef8ac-5e6d-472a-afa6-9cac2b0d2277",
       "lists": [
         "men"
       ],
@@ -3665,7 +3665,7 @@
     {
       "name": "Invictus Platinum",
       "house": "Rabanne",
-      "fragrance_id": null,
+      "fragrance_id": "cf6232c9-5ba4-4579-a0bf-0f9ddd7cba80",
       "lists": [
         "men",
         "seasonal-spring"
@@ -3729,7 +3729,7 @@
     {
       "name": "Sweet Tooth",
       "house": "Sabrina Carpenter",
-      "fragrance_id": null,
+      "fragrance_id": "5805d61e-6a7b-4953-a7c0-9cc9a3e8ec0d",
       "lists": [
         "women"
       ],
@@ -3759,7 +3759,7 @@
     {
       "name": "Vanilla Vice",
       "house": "Snif",
-      "fragrance_id": null,
+      "fragrance_id": "a87aa60f-d86b-4933-be7c-136b6b70da19",
       "lists": [
         "women",
         "seasonal-winter"
@@ -3900,7 +3900,7 @@
     {
       "name": "Oud Wood",
       "house": "Tom Ford",
-      "fragrance_id": null,
+      "fragrance_id": "a80a9fbd-7d12-4d4e-826c-becd788d9238",
       "lists": [
         "men"
       ],
@@ -3915,7 +3915,7 @@
     {
       "name": "Taormina Orange",
       "house": "Tom Ford",
-      "fragrance_id": null,
+      "fragrance_id": "4d9c34ed-db36-4e60-8ddc-805bcb2918d6",
       "lists": [
         "seasonal-spring"
       ],
@@ -3950,7 +3950,7 @@
     {
       "name": "Tobacco Vanille",
       "house": "Tom Ford",
-      "fragrance_id": null,
+      "fragrance_id": "3e6adc7a-da15-47c6-b3e1-ae879ad8d5e6",
       "lists": [
         "men",
         "seasonal-winter"
@@ -4003,7 +4003,7 @@
     {
       "name": "Donna Born in Roma",
       "house": "Valentino",
-      "fragrance_id": null,
+      "fragrance_id": "0aae96bc-2df3-44f1-a53f-62da72d79b57",
       "lists": [
         "women"
       ],
@@ -4018,7 +4018,7 @@
     {
       "name": "Donna Born in Roma Purple Melancholia",
       "house": "Valentino",
-      "fragrance_id": null,
+      "fragrance_id": "2b365892-93ae-45c1-b85f-69434c260a6b",
       "lists": [
         "women",
         "seasonal-spring"
@@ -4049,7 +4049,7 @@
     {
       "name": "Notte d'Oro",
       "house": "Valentino",
-      "fragrance_id": null,
+      "fragrance_id": "ea454c84-afa1-4e2d-bbd1-6fdd0dfc3dc2",
       "lists": [
         "seasonal-winter"
       ],
@@ -4064,7 +4064,7 @@
     {
       "name": "Uomo Born in Roma Green Stravaganza",
       "house": "Valentino",
-      "fragrance_id": null,
+      "fragrance_id": "f383c1c8-ec7c-4cde-bf86-aed361c0bac4",
       "lists": [
         "men",
         "seasonal-spring"
@@ -4222,7 +4222,7 @@
     {
       "name": "Pour Homme",
       "house": "Versace",
-      "fragrance_id": null,
+      "fragrance_id": "bf79fb8c-1cc6-43d0-9ca5-d38873e00ca9",
       "lists": [
         "men"
       ],
@@ -4287,7 +4287,7 @@
     {
       "name": "Spicebomb",
       "house": "Viktor&Rolf",
-      "fragrance_id": null,
+      "fragrance_id": "1f06e016-15dc-4820-a4de-d2dbb6a85d7b",
       "lists": [
         "men",
         "seasonal-winter"
@@ -4429,7 +4429,7 @@
     {
       "name": "Black Opium Glitter",
       "house": "Yves Saint Laurent",
-      "fragrance_id": null,
+      "fragrance_id": "06a75706-8f2f-4d87-b446-b60a11a3704b",
       "lists": [
         "seasonal-spring"
       ],
