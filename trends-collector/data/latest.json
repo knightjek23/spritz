@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "week": "2026-W51",
   "week_start": "2026-12-14",
-  "generated_at": "2026-12-17T14:23:19.888062+00:00",
+  "generated_at": "2026-12-18T13:54:50.541543+00:00",
   "collector_version": "1.0.0",
   "sources_used": [
     "google_trends"
@@ -16,7 +16,7 @@
       "fragrantica_url": null,
       "thumbnail_url": null,
       "signals": {
-        "google_trends": 68.4,
+        "google_trends": 59.8,
         "retailer_bestsellers": null,
         "reddit": null,
         "fragrantica": null
@@ -26,48 +26,48 @@
       "is_new_entry": false
     },
     {
-      "id": "chanel-bleu-de-chanel",
-      "name": "Bleu de Chanel",
-      "brand": "Chanel",
-      "score": 30.4,
+      "id": "ysl-libre",
+      "name": "Libre",
+      "brand": "YSL",
+      "score": 34.9,
       "fragrantica_url": null,
       "thumbnail_url": null,
       "signals": {
-        "google_trends": 38.0,
+        "google_trends": 38.1,
         "retailer_bestsellers": null,
         "reddit": null,
         "fragrantica": null
       },
       "rank": 2,
-      "rank_change": 0,
+      "rank_change": 1,
       "is_new_entry": false
     },
     {
-      "id": "ysl-libre",
-      "name": "Libre",
-      "brand": "YSL",
-      "score": 24.8,
+      "id": "chanel-bleu-de-chanel",
+      "name": "Bleu de Chanel",
+      "brand": "Chanel",
+      "score": 30.3,
       "fragrantica_url": null,
       "thumbnail_url": null,
       "signals": {
-        "google_trends": 31.0,
+        "google_trends": 33.1,
         "retailer_bestsellers": null,
         "reddit": null,
         "fragrantica": null
       },
       "rank": 3,
-      "rank_change": 0,
+      "rank_change": -1,
       "is_new_entry": false
     },
     {
       "id": "valentino-born-in-roma-donna",
       "name": "Born In Roma Donna",
       "brand": "Valentino",
-      "score": 19.6,
+      "score": 24.4,
       "fragrantica_url": null,
       "thumbnail_url": null,
       "signals": {
-        "google_trends": 24.4,
+        "google_trends": 26.7,
         "retailer_bestsellers": null,
         "reddit": null,
         "fragrantica": null
@@ -80,11 +80,11 @@
       "id": "chanel-coco-mademoiselle",
       "name": "Coco Mademoiselle",
       "brand": "Chanel",
-      "score": 8.9,
+      "score": 12.3,
       "fragrantica_url": null,
       "thumbnail_url": null,
       "signals": {
-        "google_trends": 11.1,
+        "google_trends": 13.5,
         "retailer_bestsellers": null,
         "reddit": null,
         "fragrantica": null
@@ -97,11 +97,11 @@
       "id": "tom-ford-vanilla-sex",
       "name": "Vanilla Sex",
       "brand": "Tom Ford",
-      "score": 0.3,
+      "score": 0.5,
       "fragrantica_url": null,
       "thumbnail_url": null,
       "signals": {
-        "google_trends": 0.3,
+        "google_trends": 0.5,
         "retailer_bestsellers": null,
         "reddit": null,
         "fragrantica": null
