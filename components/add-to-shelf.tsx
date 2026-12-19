@@ -55,6 +55,14 @@ export function AddToShelf({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
+  // Close the search. Blur first: the field is about to be removed while
+  // focused, and iOS reports no focus change for a removed field, which
+  // left the bottom nav hidden (it hides while a text field has focus).
+  function closeSearch() {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    setOpen(false);
+  }
+
   // Layout effect, not a plain effect: the tap that bumps openKey is a
   // discrete event, so React flushes this open + the search field's
   // autoFocus synchronously inside that same tap. iOS only raises the
@@ -96,7 +104,7 @@ export function AddToShelf({
       track("shelf_item_added", { fragrance_id: f.id, status, source: "shelf_search" });
       recordShelfAdd();
       announceShelfAdd();
-      setOpen(false);
+      closeSearch();
       onAdded();
     } catch {
       setNotice({ kind: "error" });
@@ -150,7 +158,7 @@ export function AddToShelf({
         onPick={pick}
         leading="back"
         onLeadingClick={() => {
-          setOpen(false);
+          closeSearch();
           setNotice(null);
         }}
       />

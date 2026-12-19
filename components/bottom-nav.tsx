@@ -106,21 +106,53 @@ function isTextField(el: Element | null): boolean {
  */
 function useKeyboardOpen(): boolean {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   useEffect(() => {
     let frame = 0;
     const sync = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setOpen(isTextField(document.activeElement)));
+      frame = requestAnimationFrame(() => {
+        const el = document.activeElement;
+        // isConnected: a field removed from the page while focused (the
+        // Shelf "+" search's back arrow unmounts it) can still be reported
+        // as activeElement for a moment, and iOS sends no focusout for it.
+        setOpen(Boolean(el && el.isConnected && isTextField(el)));
+      });
     };
     sync();
     document.addEventListener("focusin", sync);
     document.addEventListener("focusout", sync);
+    // Belt and braces for the same iOS gap: re-check on any tap and when
+    // the keyboard changes the visible viewport.
+    document.addEventListener("pointerdown", sync, { passive: true });
+    window.visualViewport?.addEventListener("resize", sync);
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("focusin", sync);
       document.removeEventListener("focusout", sync);
+      document.removeEventListener("pointerdown", sync);
+      window.visualViewport?.removeEventListener("resize", sync);
     };
   }, []);
+
+  // While hidden, poll a few times a second so the nav can never get stuck
+  // hidden if focus vanished without any event at all. Costs nothing when
+  // the keyboard is closed (no timer runs).
+  useEffect(() => {
+    if (!open) return;
+    const id = window.setInterval(() => {
+      const el = document.activeElement;
+      if (!(el && el.isConnected && isTextField(el))) setOpen(false);
+    }, 300);
+    return () => window.clearInterval(id);
+  }, [open]);
+
+  // A navigation always starts with the nav visible.
+  useEffect(() => {
+    const el = document.activeElement;
+    if (!(el && el.isConnected && isTextField(el))) setOpen(false);
+  }, [pathname]);
+
   return open;
 }
 
