@@ -32,6 +32,7 @@ import { acquisitionAsked } from "@/lib/acquisition";
 import { AcquisitionQuestion } from "@/components/acquisition-question";
 import { GenderQuestion } from "@/components/gender-question";
 import type { UserGenderState } from "@/lib/user-gender-shared";
+import { notePaywallShelfAdd } from "@/lib/paywall-client";
 
 const TARGET_PICKS = 3;
 
@@ -183,6 +184,7 @@ function WelcomeInner() {
         if (r.status === "fulfilled" && r.value.ok) {
           track("shelf_item_added", { fragrance_id: picks[i].id, status: "own", source: "onboarding" });
           recordShelfAdd();
+          notePaywallShelfAdd("/welcome"); // D47
         }
       });
       if (failures.length === picks.length) {

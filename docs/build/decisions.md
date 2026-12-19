@@ -580,3 +580,26 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
   - **Try next left alone for now:** it is built from what the person owns, so someone who owns a bottle marketed to another gender should still see what is close to it.
 - **Josh, outside the code:** declare gender on the Google Play Data safety form (Personal info, Other info) and the Apple privacy label; name the category in the next legal pass.
 - **Spec:** `docs/superpowers/specs/2026-12-11-user-gender-design.md`. Migration `0054_user_gender.sql`.
+
+## D47 — Hold the first-session paywall until the first shelf add
+
+- **Date:** 2026-12-19
+- **Slice:** post-launch (web only, no native build)
+- **Tier:** 1
+- **Context:** Dec 12–18, 77 new app users. 59 (77%) saw a paywall in their first 30 minutes, 38 (49%) before adding any bottle, and only 28 (36%) added a bottle in that first half hour. Most of the people who left early were signed-out guests who hit the first-fragrance paywall and never made an account. Research ("Spritz first day retention") found no published evidence that early paywalls cost retention, but recommended testing a paywall after the first payoff.
+- **Choice:**
+  - **New devices (`rule: "shelf_first"`):** `first_fragrance` and `shelf_library` are held until the first shelf add. That add can come from the fragrance page, Shelf search or the welcome picks.
+  - **Then:** one paywall, `after_first_shelf_add`, on the next screen change, once per device. It replaces `first_fragrance`.
+  - **Unchanged:** Pro gates, the paywall on tapping a Pro feature, `weekly_open`, and one paywall per session.
+  - **Who keeps the D39 rules (`legacy`):** devices that had paywall state before this change or saw the old intro sheet, and signed-in accounts that already have a bottle (`/api/trial` now returns `hasShelf`).
+  - **Tagging:** every PostHog event carries `paywall_rule`.
+- **Read:** a before/after comparison, not an A/B test (about 75 new users a week). Baseline Dec 12–18 new users:
+
+  | Metric | Baseline |
+  |---|---|
+  | Added a bottle in the first 30 minutes | 36% |
+  | Saw a paywall in the first 30 minutes | 77% |
+  | Saw a paywall before any bottle | 49% |
+  | Trial or purchase within 7 days | 3 (of 77) |
+  | Came back on another day | read once the week matures |
+- **Decided by:** Josh (approved in chat 2026-12-19)

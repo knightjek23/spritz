@@ -25,6 +25,7 @@ import { track } from "@/lib/analytics";
 import { recordShelfAdd } from "@/lib/review-prompt";
 import { announceShelfAdd } from "@/lib/acquisition";
 import type { CollectionStatus, Fragrance } from "@/lib/types";
+import { notePaywallShelfAdd } from "@/lib/paywall-client";
 
 const TAB_LABEL: Record<CollectionStatus, string> = {
   own: "Own",
@@ -104,6 +105,7 @@ export function AddToShelf({
       track("shelf_item_added", { fragrance_id: f.id, status, source: "shelf_search" });
       recordShelfAdd();
       announceShelfAdd();
+      notePaywallShelfAdd(window.location.pathname); // D47
       closeSearch();
       onAdded();
     } catch {

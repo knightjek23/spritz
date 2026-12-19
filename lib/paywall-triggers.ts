@@ -1,6 +1,12 @@
 // When a paywall shows to a free user (spec: claude/spritz-paywall-build-spec.md,
 // approved 2026-11-09; decision D39).
 //
+// Since D47 (2026-12-19), a new device holds both one-time triggers until
+// the person adds their first bottle to the shelf, then shows one paywall
+// on the next screen change (after_first_shelf_add). Devices that already
+// had a paywall, and accounts that already have a bottle, keep the rules
+// below unchanged ("legacy").
+//
 // Three triggers:
 //   first_fragrance  once per device, on the next navigation after the first
 //                    /fragrance/[id] view (PostHog, Oct 31 to Nov 9: 57% of
@@ -19,7 +25,13 @@
 // it. Storage, PostHog and the env switch live in lib/paywall-client.ts.
 
 export type PaywallVariant = "intro_sheet" | "one_screen";
-export type PaywallTrigger = "first_fragrance" | "shelf_library" | "weekly_open";
+export type PaywallTrigger = "first_fragrance" | "shelf_library" | "weekly_open" | "after_first_shelf_add";
+
+/**
+ * "shelf_first" (D47): no one-time paywall until the first shelf add.
+ * "legacy": the D39 rules, for devices and accounts that predate D47.
+ */
+export type PaywallRule = "shelf_first" | "legacy";
 
 export const SESSION_GAP_MS = 30 * 60 * 1000;
 export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -42,6 +54,19 @@ export interface PaywallState {
   lastShownSession: number | null;
   /** `sessions` value of the session the weekly paywall is due in, if any. */
   weeklyDueSession: number | null;
+  /** D47. Missing on states saved before D47, which read as "legacy". */
+  rule?: PaywallRule;
+  /** A bottle has been added on this device (or the account already had one). */
+  shelfAdded?: boolean;
+  /** The page the first add happened on; the paywall waits until they leave it. */
+  shelfAddPath?: string | null;
+  /** after_first_shelf_add has shown (or is not owed). */
+  afterShelfAddDone?: boolean;
+}
+
+/** The rule a stored state runs under. Pre-D47 states have no `rule`. */
+export function ruleOf(state: PaywallState): PaywallRule {
+  return state.rule ?? "legacy";
 }
 
 /** The pre-D39 intro-sheet record (localStorage `spritz:pro-intro:v1`). */
@@ -54,8 +79,11 @@ export function newState(
   now: number,
   variant: PaywallVariant,
   legacy?: LegacyIntroState | null,
+  rule: PaywallRule = "shelf_first",
 ): PaywallState {
   const shown = (legacy?.shows ?? 0) >= 1;
+  // A device that saw the old intro sheet is not new: keep its rules.
+  const effectiveRule: PaywallRule = shown ? "legacy" : rule;
   return {
     v: 1,
     variant,
@@ -69,7 +97,30 @@ export function newState(
     lastShownAt: shown ? (legacy?.dismissedAt ?? now) : null,
     lastShownSession: null,
     weeklyDueSession: null,
+    rule: effectiveRule,
+    shelfAdded: effectiveRule === "legacy",
+    shelfAddPath: null,
+    afterShelfAddDone: effectiveRule === "legacy",
   };
+}
+
+/**
+ * The first bottle went onto the shelf on `pathname` (D47). Under
+ * shelf_first this arms after_first_shelf_add for the next screen change.
+ * Later adds change nothing.
+ */
+export function markShelfAdd(state: PaywallState, pathname: string): PaywallState {
+  if (state.shelfAdded) return state;
+  return { ...state, shelfAdded: true, shelfAddPath: pathname };
+}
+
+/**
+ * The signed-in account already has a bottle (a new device or reinstall):
+ * not a new person, so the legacy rules apply and nothing is owed.
+ */
+export function markExistingShelf(state: PaywallState): PaywallState {
+  if (ruleOf(state) === "legacy") return state;
+  return { ...state, rule: "legacy", shelfAdded: true, afterShelfAddDone: true };
 }
 
 /** 50/50 draw. `rand` is Math.random() in the app, fixed in tests. */
@@ -127,6 +178,13 @@ export function decide(state: PaywallState, pathname: string): PaywallTrigger | 
   if (isBlockedPath(pathname)) return null;
   if (state.lastShownSession === state.sessions) return null;
   if (state.weeklyDueSession === state.sessions) return "weekly_open";
+  if (ruleOf(state) === "shelf_first") {
+    // Nothing one-time opens on its own before the first bottle (D47).
+    if (!state.shelfAdded) return null;
+    if (!state.afterShelfAddDone) {
+      return pathname !== state.shelfAddPath ? "after_first_shelf_add" : null;
+    }
+  }
   if (!state.firstFragranceDone && state.firstFragrancePath !== null && pathname !== state.firstFragrancePath) {
     return "first_fragrance";
   }
@@ -152,8 +210,11 @@ export function markShown(state: PaywallState, trigger: PaywallTrigger, now: num
     lastShownAt: now,
     lastShownSession: state.sessions,
     weeklyDueSession: null,
-    firstFragranceDone: state.firstFragranceDone || trigger === "first_fragrance",
+    // after_first_shelf_add takes first_fragrance's place (D47).
+    firstFragranceDone:
+      state.firstFragranceDone || trigger === "first_fragrance" || trigger === "after_first_shelf_add",
     shelfLibraryDone: state.shelfLibraryDone || trigger === "shelf_library",
+    afterShelfAddDone: state.afterShelfAddDone || trigger === "after_first_shelf_add",
   };
 }
 

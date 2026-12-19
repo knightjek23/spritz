@@ -31,6 +31,7 @@ import { track } from "@/lib/analytics";
 import { announceShelfAdd } from "@/lib/acquisition";
 import { useClerk, useUser } from "@clerk/nextjs";
 import type { CollectionStatus } from "@/lib/types";
+import { notePaywallShelfAdd } from "@/lib/paywall-client";
 
 type ButtonState =
   | "idle"
@@ -122,6 +123,7 @@ export function SaveButton({
         setState("saved");
         recordShelfAdd();
         track("shelf_item_added", { fragrance_id: fragranceId, status, source: "fragrance_page" });
+        notePaywallShelfAdd(window.location.pathname); // D47
         announceShelfAdd();
       } else if (res.status === 402) {
         setState("cap");

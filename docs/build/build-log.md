@@ -489,3 +489,15 @@ The first purge run failed to seed a photo. `listBuckets()` returned only `bottl
   2. `rm -rf .next` then `npx next build`.
   3. Commit and push.
   4. Update the Play Data safety form and the Apple privacy label.
+
+## Paywall after the first shelf add (2026-12-19, D47)
+
+- **Built:**
+  - `lib/paywall-triggers.ts`: `rule`, `markShelfAdd`, `markExistingShelf` and the `after_first_shelf_add` trigger.
+  - `lib/paywall-client.ts`: `notePaywallShelfAdd` (a window event) and the `paywall_rule` super property.
+  - `components/pro-intro-sheet.tsx`: records the add, including on tester devices, and moves accounts that already have bottles back to the legacy rules.
+  - `/api/trial` returns `hasShelf`.
+  - The add is recorded on all three add paths (save button, Shelf search, welcome picks).
+- **Checked:** `tsc` clean, `next build` clean, `npm run test:paywall` 20 (6 new; the existing tests now pin `legacy`).
+- **Not checked:** on a device.
+- **To check on a phone:** sign up with a `+paywalla` or `+paywallb` address, open a fragrance and leave it (no paywall), add a bottle, then change screens (paywall).

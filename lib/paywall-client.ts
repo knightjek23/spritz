@@ -11,6 +11,7 @@ import {
   drawVariant,
   effectiveVariant,
   newState,
+  ruleOf,
   testerArm,
   type LegacyIntroState,
   type PaywallState,
@@ -54,6 +55,20 @@ export function loadPaywallState(now = Date.now()): PaywallState {
   return fresh;
 }
 
+/**
+ * A bottle was added to the shelf on `pathname` (D47). Call next to
+ * recordShelfAdd() on every add path: fragrance page, Shelf search, and
+ * the welcome picks. The first one arms the after-first-add paywall.
+ */
+export const PAYWALL_SHELF_ADD_EVENT = "spritz:paywall-shelf-add";
+
+export function notePaywallShelfAdd(pathname: string): void {
+  if (typeof window === "undefined") return;
+  // <ProIntroSheet> (mounted app-wide) records it, so tester devices, which
+  // keep their state in memory, are covered too.
+  window.dispatchEvent(new CustomEvent(PAYWALL_SHELF_ADD_EVENT, { detail: { pathname } }));
+}
+
 export function savePaywallState(state: PaywallState): void {
   memory = state;
   try {
@@ -71,14 +86,20 @@ export function paywallVariant(email?: string | null): PaywallVariant {
 type PostHogLike = { register: (props: Record<string, unknown>) => void };
 
 /**
- * Put `paywall_variant` on every PostHog event from this device. PostHog's
+ * Put `paywall_variant` (and `paywall_rule`) on every PostHog event from this device. PostHog's
  * snippet loads after hydration, so this retries briefly until it exists.
  */
 export function registerPaywallVariant(email?: string | null, attempt = 0): void {
   if (typeof window === "undefined") return;
   const p = (window as unknown as { posthog?: PostHogLike }).posthog;
   if (p && typeof p.register === "function") {
-    p.register({ paywall_variant: paywallVariant(email), paywall_tester: testerArm(email) !== null });
+    p.register({
+      paywall_variant: paywallVariant(email),
+      paywall_tester: testerArm(email) !== null,
+      // D47: "shelf_first" devices wait for the first shelf add; "legacy"
+      // devices run the D39 rules. Splits next week's before/after read.
+      paywall_rule: ruleOf(loadPaywallState()),
+    });
   } else if (attempt < 10) {
     window.setTimeout(() => registerPaywallVariant(email, attempt + 1), 500);
   }

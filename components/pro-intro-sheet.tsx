@@ -45,16 +45,20 @@ import { track, trackDiagnostic } from "@/lib/analytics";
 import {
   decide,
   isBlockedPath,
+  markExistingShelf,
   markSessionShown,
+  markShelfAdd,
   markShown,
   newState,
   observe,
+  ruleOf,
   testerArm,
   type PaywallState,
   type PaywallTrigger,
   type PaywallVariant,
 } from "@/lib/paywall-triggers";
 import {
+  PAYWALL_SHELF_ADD_EVENT,
   clearPaywallResume,
   loadPaywallState,
   paywallVariant,
@@ -73,7 +77,7 @@ const OUT_MS = 380;
 // answer belongs to the account, not the device. Also carries whether the
 // account is Pro (Supabase, the source of truth), which is recorded on the
 // device so a member who is signed out later is not pitched a trial.
-type AccountState = { used: boolean; pro: boolean };
+type AccountState = { used: boolean; pro: boolean; hasShelf: boolean };
 const accountLookups = new Map<string, Promise<AccountState>>();
 function accountState(userId: string | null): Promise<AccountState> {
   const key = userId ?? "signed-out";
@@ -81,13 +85,13 @@ function accountState(userId: string | null): Promise<AccountState> {
   if (!lookup) {
     lookup = fetch("/api/trial")
       .then((r) => (r.ok ? r.json() : {}))
-      .then((j: { used?: boolean; pro?: boolean }) => {
-        const state = { used: Boolean(j.used), pro: Boolean(j.pro) };
+      .then((j: { used?: boolean; pro?: boolean; hasShelf?: boolean }) => {
+        const state = { used: Boolean(j.used), pro: Boolean(j.pro), hasShelf: Boolean(j.hasShelf) };
         if (userId) rememberProDevice(state.pro);
         return state;
       })
       // Offline: still show; the store enforces eligibility anyway.
-      .catch(() => ({ used: false, pro: false }));
+      .catch(() => ({ used: false, pro: false, hasShelf: false }));
     accountLookups.set(key, lookup);
   }
   return lookup;
@@ -226,6 +230,38 @@ export function ProIntroSheet() {
   useEffect(() => {
     if (isLoaded) registerPaywallVariant(email);
   }, [isLoaded, email]);
+
+  // D47: the first shelf add arms the after-first-add paywall (fires on the
+  // next screen change). Same storage as the trigger check below.
+  useEffect(() => {
+    const tester = testerArm(email);
+    const onAdd = (e: Event) => {
+      const where = (e as CustomEvent<{ pathname?: string }>).detail?.pathname ?? here.current ?? "";
+      const now = Date.now();
+      const cur = tester ? (testerState ??= newState(now, tester)) : loadPaywallState(now);
+      const next = markShelfAdd(cur, where);
+      if (next === cur) return;
+      if (tester) testerState = next;
+      else savePaywallState(next);
+    };
+    window.addEventListener(PAYWALL_SHELF_ADD_EVENT, onAdd);
+    return () => window.removeEventListener(PAYWALL_SHELF_ADD_EVENT, onAdd);
+  }, [email]);
+
+  // D47: a signed-in account that already has bottles (new phone, reinstall)
+  // is not new, so it goes back to the legacy rules. Asked once per page load.
+  useEffect(() => {
+    if (!isLoaded || !user || testerArm(email)) return;
+    const st = loadPaywallState();
+    if (ruleOf(st) !== "shelf_first" || st.shelfAdded) return;
+    let cancelled = false;
+    accountState(user.id).then(({ hasShelf }) => {
+      if (!cancelled && hasShelf) savePaywallState(markExistingShelf(loadPaywallState()));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, user, email]);
 
   useEffect(() => {
     if (!mounted || !pathname) return;
