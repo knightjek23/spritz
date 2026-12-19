@@ -98,7 +98,9 @@ export function registerPaywallVariant(email?: string | null, attempt = 0): void
       paywall_tester: testerArm(email) !== null,
       // D47: "shelf_first" devices wait for the first shelf add; "legacy"
       // devices run the D39 rules. Splits next week's before/after read.
-      paywall_rule: ruleOf(loadPaywallState()),
+      // Tester accounts run on fresh in-memory state, always "shelf_first"
+      // (ProIntroSheet), not this device's saved state.
+      paywall_rule: testerArm(email) ? "shelf_first" : ruleOf(loadPaywallState()),
     });
   } else if (attempt < 10) {
     window.setTimeout(() => registerPaywallVariant(email, attempt + 1), 500);
