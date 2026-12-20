@@ -28,6 +28,20 @@ import type { DupeRecommendation, Fragrance } from "@/lib/types";
 
 const SEED_COUNT = 3;
 const PER_SEED_CANDIDATES = 12;
+/** With a gender filter on, ask each seed for more so the feed still fills
+ *  after the other side's bottles are dropped. */
+const PER_SEED_CANDIDATES_FILTERED = 24;
+
+/**
+ * The fragrance gender a person's picks leave out, from their own answer
+ * (users.gender, D46): men don't get feminine-labelled bottles, women don't
+ * get masculine-labelled ones. Unisex always stays, and so does any bottle
+ * with no gender label in the catalog (unknown is not "the other side").
+ * "Other", no answer, or not asked: nothing is filtered.
+ */
+function excludedGender(g: unknown): "masculine" | "feminine" | null {
+  return g === "male" ? "feminine" : g === "female" ? "masculine" : null;
+}
 const SIMILAR_FEED_SIZE = 8;
 const DUPE_FEED_SIZE = 6;
 /** Owned bottles to consider when choosing seeds. */
@@ -164,9 +178,11 @@ export async function getRecommendations(clerkUserId: string): Promise<Recommend
 
   const { data: appUser } = await supabase
     .from("users")
-    .select("id")
+    .select("id, gender")
     .eq("clerk_user_id", clerkUserId)
     .maybeSingle();
+  // Which side's bottles the "Based on what you wear" picks leave out.
+  const excluded = excludedGender((appUser as { gender?: unknown } | null)?.gender);
 
   const empty: Recommendations = {
     userId: appUser?.id ?? null,
@@ -233,12 +249,15 @@ export async function getRecommendations(clerkUserId: string): Promise<Recommend
     seeds.map(async (seed) => {
       const { data, error } = await supabase.rpc("find_similar_fragrances", {
         p_id: seed.id,
-        p_limit: PER_SEED_CANDIDATES,
+        p_limit: excluded ? PER_SEED_CANDIDATES_FILTERED : PER_SEED_CANDIDATES,
       });
       if (error || !data) return;
 
       for (const row of data as Array<Fragrance & { similarity: number }>) {
         if (seenIds.has(row.id)) continue;
+        // Gender filter: drop the other side's bottles, keep unisex and
+        // unlabelled ones.
+        if (excluded && (row.gender ?? "").toLowerCase() === excluded) continue;
         const existing = aggregate.get(row.id);
         if (existing) {
           existing.similarity = Math.max(existing.similarity, row.similarity ?? 0);
