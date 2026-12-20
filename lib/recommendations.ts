@@ -39,6 +39,24 @@ const PER_SEED_CANDIDATES_FILTERED = 24;
  * with no gender label in the catalog (unknown is not "the other side").
  * "Other", no answer, or not asked: nothing is filtered.
  */
+/**
+ * Houses never suggested in "Based on what you wear". Matched on a folded
+ * name (lowercase, "&" read as "and", punctuation and spaces dropped), so
+ * "Bath & Body Works", "Bath and Body Works" and "BATH & BODY WORKS" are
+ * all the same house. Add a house here to keep it out of the picks; it
+ * still appears everywhere else in the app.
+ */
+const EXCLUDED_HOUSES = new Set(["bathandbodyworks"]);
+
+function houseKey(house: string | null | undefined): string {
+  return (house ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]/g, "");
+}
+
 function excludedGender(g: unknown): "masculine" | "feminine" | null {
   return g === "male" ? "feminine" : g === "female" ? "masculine" : null;
 }
@@ -258,6 +276,8 @@ export async function getRecommendations(clerkUserId: string): Promise<Recommend
         // Gender filter: drop the other side's bottles, keep unisex and
         // unlabelled ones.
         if (excluded && (row.gender ?? "").toLowerCase() === excluded) continue;
+        // Houses kept out of the picks (EXCLUDED_HOUSES).
+        if (EXCLUDED_HOUSES.has(houseKey(row.house))) continue;
         const existing = aggregate.get(row.id);
         if (existing) {
           existing.similarity = Math.max(existing.similarity, row.similarity ?? 0);
