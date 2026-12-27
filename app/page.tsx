@@ -22,6 +22,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getRecommendations } from "@/lib/recommendations";
 import { ownedBottles, wearDays, wearHistory } from "@/lib/wear-log";
 import { ForYouFeed } from "@/components/for-you-feed";
+import { HomeIntro } from "@/components/home-intro";
 import { MarketingHome } from "@/components/marketing-home";
 import { WearingToday } from "@/components/wearing-today";
 
@@ -30,7 +31,11 @@ export default async function HomePage() {
 
   // Not signed in → marketing. Skip the Supabase round-trip entirely.
   if (!userId) {
-    return <MarketingHome />;
+    return (
+      <HomeIntro account={null}>
+        <MarketingHome />
+      </HomeIntro>
+    );
   }
 
   // Side by side: the wear prompt doesn't need the recommendations.
@@ -40,7 +45,11 @@ export default async function HomePage() {
   // anything from a scan) → still show the marketing home. They can do
   // /welcome again from there if they want a guided start.
   if (recs.ownedCount === 0) {
-    return <MarketingHome />;
+    return (
+      <HomeIntro account={userId}>
+        <MarketingHome />
+      </HomeIntro>
+    );
   }
 
   // "What are you wearing today?" needs the Owned shelf and any entries
@@ -49,10 +58,12 @@ export default async function HomePage() {
   const { owned, recent, days } = wear;
 
   return (
-    <ForYouFeed
-      data={recs}
-      wearing={<WearingToday owned={owned} recent={recent} days={days} />}
-    />
+    <HomeIntro account={userId}>
+      <ForYouFeed
+        data={recs}
+        wearing={<WearingToday owned={owned} recent={recent} days={days} />}
+      />
+    </HomeIntro>
   );
 }
 

@@ -22,16 +22,29 @@ function dismissedAt(): number | null {
   }
 }
 
+/** The account already confirmed not to be Pro, so coming back to Home shows
+ *  the banner at once instead of pushing the page down a moment later. */
+let clearedFor: string | null = null;
+
 export function SaleBanner() {
   const { user } = useUser();
   const { shown, promo, testerNote } = useSale();
-  const [show, setShow] = useState(false);
-  const seen = useRef(false);
   const userId = user?.id ?? null;
+  const [show, setShow] = useState(
+    () => userId !== null && clearedFor === userId && bannerDue(dismissedAt()),
+  );
+  const seen = useRef(false);
 
   useEffect(() => {
+    if (!promo || !userId || !bannerDue(dismissedAt())) {
+      setShow(false);
+      return;
+    }
+    if (clearedFor === userId) {
+      setShow(true);
+      return;
+    }
     setShow(false);
-    if (!promo || !userId || !bannerDue(dismissedAt())) return;
     let live = true;
     // Clerk's plan label is missing on comped accounts, so ask the server
     // (Supabase, the source of truth) before pitching anyone.
@@ -39,6 +52,7 @@ export function SaleBanner() {
       .then((r) => (r.ok ? r.json() : { pro: true }))
       .then((j: { pro?: boolean }) => {
         if (!live || j.pro) return;
+        clearedFor = userId;
         setShow(true);
         if (!seen.current) {
           seen.current = true;

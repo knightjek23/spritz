@@ -46,12 +46,19 @@ function webOffer(userId: string | null): Promise<AnnualOffer | null> {
   return lookup;
 }
 
+/** True once any page has mounted: after that there is no server HTML to
+ *  agree with, so later pages can show the sale from their first frame. */
+let started = false;
+
 export function useSale(): SaleView {
   const { isLoaded, user } = useUser();
   const prices = useStorePrices();
-  const [mounted, setMounted] = useState(false);
+  const [mounted, setMounted] = useState(started);
   const [web, setWeb] = useState<AnnualOffer | null>(null);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    started = true;
+    setMounted(true);
+  }, []);
 
   const userId = user?.id ?? null;
   const email = user?.primaryEmailAddress?.emailAddress ?? null;

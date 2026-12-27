@@ -128,8 +128,10 @@ h1, h2, h3, h4 {
 }
 
 /* ===== Spritz "rise" intro animation =====
-   Used on the home page to give each text/CTA block a quick fade-up
-   on first paint. Elements start 16px below their final position at 0
+   Gives each text/CTA block on Home a quick fade-up, once per account:
+   the first time Home shows after signing in. It only runs inside
+   .home-intro (components/home-intro.tsx); otherwise the blocks are
+   simply there. Elements start 16px below their final position at 0
    opacity and settle into place with an ease-out-expo curve that feels
    light and confident rather than bouncy.
 
@@ -153,7 +155,7 @@ h1, h2, h3, h4 {
   }
 }
 
-.spritz-rise {
+.home-intro .spritz-rise {
   animation: spritz-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -175,7 +177,7 @@ h1, h2, h3, h4 {
 /* Respect users who've asked the OS for reduced motion — skip the
    animation entirely and render elements in their final state. */
 @media (prefers-reduced-motion: reduce) {
-  .spritz-rise {
+  .home-intro .spritz-rise {
     animation: none;
     opacity: 1;
     transform: none;

@@ -90,19 +90,29 @@ function load(): Promise<Loaded> {
   return cached;
 }
 
+/** The last good answer, so a page opened later starts with prices on it
+ *  instead of filling them in a moment after it appears. */
+let known: StorePrices | null = null;
+
 /** Drop the cache, e.g. after sign-in changes the RevenueCat user. */
 export function resetStorePrices() {
   cached = null;
+  known = null;
 }
 
 export function useStorePrices(): StorePrices {
-  const [state, setState] = useState<StorePrices>({ status: "web" });
+  const [state, setState] = useState<StorePrices>(() => known ?? { status: "web" });
   useEffect(() => {
     if (!isNativeApp()) return;
     const platform = nativePlatform() === "android" ? "android" : "ios";
+    if (known) {
+      setState(known);
+      return;
+    }
     setState({ status: "loading", platform });
     let live = true;
     load().then(({ plans, outdated }) => {
+      if (plans) known = { status: "ready", platform, plans };
       if (!live) return;
       setState(
         plans
