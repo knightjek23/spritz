@@ -11,6 +11,11 @@ import {
   playStoreUrl,
 } from "@/lib/store-links";
 import { StoreButton } from "./store-button";
+import { SALE, isSaleLive } from "@/lib/sale";
+import { WEB_PRICES } from "@/lib/trial";
+
+/** Ads that advertise the New Year price (creative v8). */
+const SALE_CAMPAIGNS = new Set(["meta_t3"]);
 
 // Landing page for paid ads: spritzofficial.app/download?ct=meta_t1&utm_...
 // Design approved 2026-11-12 (canvas "Spritz /get landing page").
@@ -75,6 +80,10 @@ export default function DownloadPage({ searchParams }: { searchParams: SearchPar
   const primary = onAndroid
     ? { href: android, store: "android" as const, label: "Get it on Google Play" }
     : { href: ios, store: "ios" as const, label: "Download on the App Store" };
+  // Someone who tapped the sale ad sees the same offer here. US visitors
+  // only: these are the US store prices, and the ad runs in the US.
+  const saleLine =
+    SALE_CAMPAIGNS.has(ct) && isSaleLive() && headers().get("x-vercel-ip-country") === "US";
   const secondary = onAndroid
     ? { href: ios, store: "ios" as const, label: "On iPhone? Download on the App Store" }
     : { href: android, store: "android" as const, label: "On Android? Get it on Google Play" };
@@ -110,6 +119,13 @@ export default function DownloadPage({ searchParams }: { searchParams: SearchPar
           <p className="mt-2 text-center text-small text-slate">
             Free to search and save. No card needed.
           </p>
+          {saleLine && (
+            <p className="mt-4 bg-brass/25 p-4 text-sm leading-relaxed text-ink">
+              <span className="font-medium">New Year price on Pro.</span> {SALE.webFirstYear} for
+              your first year, then {WEB_PRICES.annual}/year. New subscribers only. Get it inside
+              the app. Ends {SALE.endsLabelLong}.
+            </p>
+          )}
         </div>
       </section>
 
