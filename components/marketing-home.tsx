@@ -19,10 +19,15 @@ import { TrendingFeeds } from "./trending-feeds";
 import { PopularOnFragrantica, NewThisYear } from "./trending-db-sections";
 import { SeasonalSuggestions } from "./seasonal-suggestions";
 import { SaveMoney } from "./save-money";
+import { SaleBanner } from "./sale-banner";
 
 export function MarketingHome() {
   return (
     <div className="mx-auto max-w-md px-6 pt-4 pb-12 flex flex-col items-center text-center">
+      {/* New Year price, for signed-in people who have no bottle yet (this is
+          their Home too). Renders nothing for anyone else. */}
+      <SaleBanner />
+
       {/* Each block carries a spritz-rise-N stagger so the page settles
           in from below in one fluid motion on first paint (~80ms between
           starts, 600ms each, ease-out-expo). Honors prefers-reduced-

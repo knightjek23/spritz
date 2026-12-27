@@ -49,6 +49,12 @@ export interface NativePlanInfo {
    * (Annual only), with the price it renews at. Null: they pay priceString.
    */
   firstYear: { first: string; regular: string } | null;
+  /**
+   * The same offer whether or not this person can have it (Annual only).
+   * Null: the store hasn't sent one to this phone. For diagnostics and the
+   * tester preview only; never show it as someone's price.
+   */
+  storeOffer: { first: string; regular: string } | null;
   /** Localized intro-offer price when the store has one ("$0.00" for a free trial). */
   introPriceString: string | null;
   /** Human trial length when the intro offer is free: "7 days". */
@@ -211,11 +217,11 @@ const INTRO_ELIGIBLE = 2;
  * allows one intro offer per person across Monthly and Annual, so anyone who
  * has had the free trial pays the regular price and must be shown it.
  */
-async function annualFirstYear(
+async function eligibleOffer(
   pkg: PurchasesPackage,
+  offer: { first: string; regular: string } | null,
   platform: "ios" | "android",
 ): Promise<{ first: string; regular: string } | null> {
-  const offer = firstYearOffer(pkg.product, platform);
   if (!offer || platform === "android") return offer;
   try {
     const { Purchases } = await sdk();
@@ -338,11 +344,13 @@ export async function loadNativePlans(): Promise<{
       missing.push(plan);
       continue;
     }
+    const os = platform === "android" ? "android" : "ios";
+    const storeOffer = plan === "annual" ? firstYearOffer(pkg.product, os) : null;
     plans[plan] = {
       plan,
       priceString: regularPriceString(pkg),
-      firstYear:
-        plan === "annual" ? await annualFirstYear(pkg, platform === "android" ? "android" : "ios") : null,
+      firstYear: await eligibleOffer(pkg, storeOffer, os),
+      storeOffer,
       introPriceString: pkg.product.introPrice?.priceString ?? null,
       trial: describeTrial(pkg),
       storeOptions: storeOptionIds(pkg),

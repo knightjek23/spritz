@@ -15,8 +15,9 @@ import { testerArm } from "@/lib/paywall-triggers";
 
 export const SALE = {
   id: "ny27",
-  /** The switch. Turn on only after both store offers are live and tested. */
-  on: false,
+  /** The switch. On since Dec 27, 2026: the promotion starts by itself at
+   *  startsAt. Set to false and deploy to stop it early. */
+  on: true,
   /** The website joins only once Stripe's renewal reminder emails are on. */
   web: false,
   /** Midnight Pacific, Monday December 28, 2026. */

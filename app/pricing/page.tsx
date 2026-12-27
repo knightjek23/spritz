@@ -507,6 +507,9 @@ function PricingContent() {
             <span className="text-sm text-slate font-sans">{plan.unit}</span>
           </span>
         </div>
+        {selected === "annual" && sale.testerNote && (
+          <p className="mb-3 bg-brass/25 p-3 text-xs text-ink leading-relaxed">{sale.testerNote}</p>
+        )}
         {/* The renewal price is part of the offer, so it gets full ink. */}
         <p className={`text-sm mb-5 ${annualDeal ? "text-ink" : "text-slate"}`}>{plan.sub}</p>
         {selected === "monthly" && sale.promo && sale.iphone && !(storePlan && storePlan.trial === null) && (

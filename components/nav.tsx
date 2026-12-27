@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { NavAccount } from "./nav-account";
 import { NavRow } from "./nav-row";
 import { LiquidGlass } from "./liquid-glass/LiquidGlass";
 import { NavBrand } from "./nav-brand";
@@ -47,20 +46,7 @@ export function Nav() {
           brand={<NavBrand />}
           trailing={
             <div className="flex items-center text-sm">
-              <SignedIn>
-                {/* Clerk's UserButton stays for quick sign-out + identity
-                    (email/password) management — those live in Clerk's
-                    hosted surface, not in our /account page. */}
-                <UserButton afterSignOutUrl="/" />
-              </SignedIn>
-              <SignedOut>
-                <Link
-                  href="/sign-in"
-                  className="text-emerald font-medium whitespace-nowrap hover:underline underline-offset-4"
-                >
-                  Sign in
-                </Link>
-              </SignedOut>
+              <NavAccount />
             </div>
           }
         />

@@ -18,13 +18,18 @@ import { SALE, isSaleLive, isSaleTester, type AnnualOffer } from "@/lib/sale";
 
 export interface SaleView {
   annual: AnnualOffer | null;
+  /** What the banner, gate and account lines quote. Same as `annual`, except
+   *  that a tester who can't have the offer sees them as a preview. */
+  shown: AnnualOffer | null;
   promo: boolean;
+  /** Testers only: why this phone shows the regular price. */
+  testerNote: string | null;
   iphone: boolean;
   /** For analytics: the sale running for this person now, or null. */
   saleId: string | null;
 }
 
-const NONE: SaleView = { annual: null, promo: false, iphone: false, saleId: null };
+const NONE: SaleView = { annual: null, shown: null, promo: false, testerNote: null, iphone: false, saleId: null };
 
 // One lookup per person per page load, shared by every caller.
 const webLookups = new Map<string, Promise<AnnualOffer | null>>();
@@ -67,9 +72,24 @@ export function useSale(): SaleView {
   const annual = native ? (prices.status === "ready" ? prices.plans.annual.firstYear : null) : web;
   const live = isSaleLive(email);
   const pro = user?.publicMetadata?.plan === "pro";
+
+  // Testers: preview the promotion on a phone that can't have the offer, and
+  // say so. Prices and buttons still show what would really be charged.
+  let shown = annual;
+  let testerNote: string | null = null;
+  if (native && live && !annual && isSaleTester(email) && prices.status === "ready") {
+    const { storeOffer, priceString } = prices.plans.annual;
+    const store = nativePlatform() === "android" ? "Google" : "Apple";
+    shown = storeOffer;
+    testerNote = storeOffer
+      ? `Tester preview. This ${store} account can't get the offer (it has had a trial or subscription), so Pro costs ${priceString} here.`
+      : `Tester note. ${store} hasn't sent the New Year price to this phone yet. Close and reopen the app later.`;
+  }
   return {
     annual,
-    promo: live && !pro && annual !== null,
+    shown,
+    testerNote,
+    promo: live && !pro && shown !== null,
     iphone: native && nativePlatform() === "ios",
     saleId: live ? SALE.id : null,
   };

@@ -13,6 +13,7 @@ const check = (name: string, got: unknown, want: unknown) => {
 };
 
 // Switch and window
+check("switch is on for launch", SALE.on, true);
 check("off means off", isSaleLive(null, at("2026-12-30T12:00:00Z"), { ...SALE, on: false }), false);
 check("before start", isSaleLive(null, at("2026-12-28T07:59:59Z"), on), false);
 check("at start", isSaleLive(null, at("2026-12-28T08:00:00Z"), on), true);

@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { isNativeApp } from "@/lib/native";
 import { track } from "@/lib/analytics";
 import { SpritzLoader } from "@/components/spritz-loader";
+import { markTabsStale } from "@/lib/tab-fresh";
 import {
   NATIVE_AUTH_EVENT,
   beginNativeOAuth,
@@ -142,6 +143,8 @@ export function NativeSocialButtons({ mode }: { mode: "sign-in" | "sign-up" }) {
   useEffect(() => {
     if (!(native && authLoaded && isSignedIn)) return;
     const dest = arrivedSignedIn.current ? returnDestination() : "/";
+    // Landing here signed in means some page was drawn signed out.
+    markTabsStale();
     router.replace(dest);
     if (!arrivedSignedIn.current) return;
     const timer = window.setTimeout(() => {

@@ -37,7 +37,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { isNativeApp } from "@/lib/native";
 import { warmShelf } from "@/lib/shelf-cache";
-import { REWARM_EVENT, takeTabsStale } from "@/lib/tab-fresh";
+import { REWARM_EVENT, markTabsStale, takeTabsStale } from "@/lib/tab-fresh";
 import { LiquidGlass } from "./liquid-glass/LiquidGlass";
 import {
   TAB_PREFIXES,
@@ -212,10 +212,33 @@ function useWarmTabs(pathname: string) {
   }, [isLoaded, userId, pathname, router]);
 }
 
+/**
+ * Signed in, signed out or switched account: every page already loaded was
+ * made for someone else. Refresh this one now, and mark the rest so the next
+ * page does the same. Both are needed: Clerk often moves to another page in
+ * the same moment (a new account goes to /welcome), and Next drops a refresh
+ * that a navigation overtakes.
+ */
+function useFreshAfterSignIn() {
+  const router = useRouter();
+  const { isLoaded, userId } = useAuth();
+  const known = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!isLoaded) return;
+    const now = userId ?? null;
+    const before = known.current;
+    known.current = now;
+    if (before === undefined || before === now) return;
+    markTabsStale();
+    router.refresh();
+  }, [isLoaded, userId, router]);
+}
+
 export function BottomNav() {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const keyboardOpen = useKeyboardOpen();
+  useFreshAfterSignIn();
   useWarmTabs(pathname);
 
   // The tab just tapped, until its page arrives. The pill follows this.

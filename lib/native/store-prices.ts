@@ -62,6 +62,13 @@ function load(): Promise<Loaded> {
             // The first-year price this person would be charged on Annual.
             // Null: the regular price (no offer, or not eligible).
             annual_first_year: plans.annual?.firstYear?.first ?? null,
+            // Why not, when it's null: "none" = the store hasn't sent the
+            // offer to this phone, "not_eligible" = this person can't have it.
+            annual_offer_state: plans.annual?.firstYear
+              ? "eligible"
+              : plans.annual?.storeOffer
+                ? "not_eligible"
+                : "none",
             annual_options: plans.annual?.storeOptions ?? null,
             // Google Play: which options Play returned (offer ids included).
             monthly_options: plans.monthly?.storeOptions ?? null,

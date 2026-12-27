@@ -624,3 +624,10 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
 
 - **Tabs:** in the app, every tab's full page is loaded ahead and reused for up to five minutes; the pill moves on tap; the Shelf draws from memory and updates behind. Shelf and wear changes call `markTabsStale()` (`lib/tab-fresh.ts`) so the next page refreshes itself.
 - **Spray:** 220 plain elements on one timeline with no delays, instead of SVG circles, so app start-up can't stall it. Same droplets and timing.
+
+## D51 — Top bar follows the session live; sale banner for empty shelves
+
+- **Seen (2026-12-27 recording):** right after creating an account in the app, the top bar still said "Sign in"; tapping it opened /sign-in, which returned Home, seven times in 45 seconds. The account and session were fine.
+- **Cause:** the bar's account corner was decided on the server inside the root layout, which is not redrawn when moving between pages.
+- **Fix:** `components/nav-account.tsx` reads the session in the browser, and any sign-in, sign-out or account switch refreshes the current page and the next one (`useFreshAfterSignIn` in `components/bottom-nav.tsx`).
+- **Sale:** the Home banner also shows to signed-in people with no bottles. Tester accounts see it as a preview even when their store account can't have the offer, with the reason. `store_prices_loaded.annual_offer_state` says eligible / not_eligible / none.

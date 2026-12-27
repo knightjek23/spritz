@@ -70,7 +70,7 @@ export function TrialCta({
         {offer ? offer.label : "Unlock with Pro"}
       </Link>
       {offer && <p className="text-sm text-ink">{offer.sub}</p>}
-      {sale.promo && sale.annual && <p className="text-sm text-ink">{saleCopy.gate(sale.annual)}</p>}
+      {sale.promo && sale.shown && <p className="text-sm text-ink">{saleCopy.gate(sale.shown)}</p>}
     </div>
   );
 }

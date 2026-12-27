@@ -24,7 +24,7 @@ function dismissedAt(): number | null {
 
 export function SaleBanner() {
   const { user } = useUser();
-  const { annual, promo } = useSale();
+  const { shown, promo, testerNote } = useSale();
   const [show, setShow] = useState(false);
   const seen = useRef(false);
   const userId = user?.id ?? null;
@@ -53,7 +53,10 @@ export function SaleBanner() {
     };
   }, [promo, userId]);
 
-  if (!show || !promo || !annual) return null;
+  if (testerNote && !shown) {
+    return <p className="mb-6 bg-brass/25 p-4 text-left text-sm text-ink leading-relaxed">{testerNote}</p>;
+  }
+  if (!show || !promo || !shown) return null;
 
   function dismiss() {
     track("sale_banner_dismissed", { sale_id: SALE.id });
@@ -66,9 +69,10 @@ export function SaleBanner() {
   }
 
   return (
-    <section aria-label={saleCopy.tag} className="relative mb-6 bg-brass/25 p-4 pr-12">
+    <section aria-label={saleCopy.tag} className="relative w-full text-left mb-6 bg-brass/25 p-4 pr-12">
       <h2 className="font-display text-xl leading-tight mb-1">New Year price on Pro.</h2>
-      <p className="text-sm text-ink leading-relaxed">{saleCopy.banner(annual)}</p>
+      <p className="text-sm text-ink leading-relaxed">{saleCopy.banner(shown)}</p>
+      {testerNote && <p className="mt-2 text-xs text-slate leading-relaxed">{testerNote}</p>}
       <Link
         href="/pricing?plan=annual"
         onClick={() => {
@@ -95,7 +99,7 @@ export function SaleBanner() {
 
 /** One line for the free plan card on /account. */
 export function SaleAccountLine() {
-  const { annual, promo } = useSale();
-  if (!promo || !annual) return null;
-  return <p className="mb-4 text-sm text-ink leading-relaxed">{saleCopy.account(annual)}</p>;
+  const { shown, promo } = useSale();
+  if (!promo || !shown) return null;
+  return <p className="mb-4 text-sm text-ink leading-relaxed">{saleCopy.account(shown)}</p>;
 }
