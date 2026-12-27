@@ -10,9 +10,13 @@
 // its own cookie store: it never sees the Safari app's session, and the
 // only session it can hold is one this app created on an earlier sign-in.
 // So a session found here is always stale (the user signed out of the
-// app and is signing in again, possibly as someone else) and is cleared
-// before the tapped provider runs. An earlier version short-circuited on
-// that session instead, which made switching accounts impossible (D30).
+// app and is signing in again, possibly as someone else). An earlier
+// version short-circuited on it, which made switching accounts impossible
+// (D30); the next one signed out here and started the provider in the same
+// breath, which Clerk answered with "Unauthorized request" (D49). Now
+// /native-auth/start ends it on the server before this page loads. If one
+// still turns up, this page signs out and RELOADS itself, so the provider
+// always starts from a fresh Clerk client.
 //
 // The strategy comes back as a search param from the server route rather
 // than being read from the cookie here, because the cookie is httpOnly on
@@ -62,12 +66,15 @@ export function NativeAuthGo() {
 
     (async () => {
       if (isSignedIn) {
-        // Stale session from a previous native sign-in; see header. The
-        // callback form of signOut runs `start` after the session is gone
-        // and, unlike the options form, does not navigate to
-        // afterSignOutUrl first (which sent the sheet to the landing page).
-        await clerk.signOut(async () => {
-          await start();
+        // Stale session the server could not end; see header. One reload
+        // at most, so a session that refuses to go can't loop.
+        if (params.get("again") === "1") {
+          setError("Couldn't start sign-in. Go back to the app and try again.");
+          return;
+        }
+        const again = `/native-auth/go?strategy=${strategy}&again=1`;
+        await clerk.signOut(() => {
+          window.location.replace(again);
         });
         return;
       }
@@ -76,7 +83,9 @@ export function NativeAuthGo() {
   }, [authLoaded, signInLoaded, isSignedIn, signIn, clerk, params]);
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-6">
+    // data-landing-page hides the site's nav bars (globals.css): this is a
+    // step inside a sheet, and tapping a tab here would leave the sign-in.
+    <div data-landing-page className="min-h-[80vh] flex items-center justify-center px-6">
       {error ? (
         <p className="text-sm text-burgundy text-center max-w-xs">{error}</p>
       ) : (

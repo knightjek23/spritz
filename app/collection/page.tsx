@@ -14,6 +14,7 @@ import { cleanBottleImageUrl } from "@/lib/bottle-image";
 import { BottleImage } from "@/components/bottle-image";
 import { SignedIn, SignedOut, useAuth } from "@clerk/nextjs";
 import { track } from "@/lib/analytics";
+import { cacheShelf, cachedShelf } from "@/lib/shelf-cache";
 import type {
   CollectionItem,
   CollectionStatus,
@@ -129,8 +130,12 @@ function SignedOutState() {
 
 function SignedInCollection() {
   const [tab, setTab] = useState<CollectionStatus>("own");
-  const [items, setItems] = useState<ItemWithFragrance[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { getToken, userId } = useAuth();
+  // Start from the shelf already in memory, if there is one (lib/shelf-cache).
+  const [items, setItems] = useState<ItemWithFragrance[]>(
+    () => cachedShelf<ItemWithFragrance>(userId, "own") ?? [],
+  );
+  const [loading, setLoading] = useState(() => cachedShelf(userId, "own") === null);
 
   // Hoisted into a callback so CardMenu's onDelete can refresh the list
   // after a successful Delete without having to navigate or full-reload.
@@ -141,7 +146,6 @@ function SignedInCollection() {
   // a fresh session token, and if that fails too the page says so and
   // offers a retry instead of "Build your shelf".
   const [loadError, setLoadError] = useState(false);
-  const { getToken } = useAuth();
   // In a ref so refetch's identity depends on the tab alone.
   const getTokenRef = useRef(getToken);
   getTokenRef.current = getToken;
@@ -155,7 +159,10 @@ function SignedInCollection() {
         if (!r.ok) throw new Error(String(r.status));
         return r.json() as Promise<{ items?: ItemWithFragrance[] }>;
       });
-    setLoading(true);
+    // Known shelf: draw it now and update it quietly when the answer lands.
+    const known = cachedShelf<ItemWithFragrance>(userId, tab);
+    if (known) setItems(known);
+    setLoading(!known);
     setLoadError(false);
     load()
       .catch(async () => {
@@ -163,18 +170,23 @@ function SignedInCollection() {
         return load();
       })
       .then((d) => {
-        if (current()) setItems(d.items ?? []);
+        const fresh = d.items ?? [];
+        cacheShelf(userId, tab, fresh);
+        if (current()) setItems(fresh);
       })
       .catch(() => {
         if (!current()) return;
-        setItems([]);
-        setLoadError(true);
+        // Couldn't check for changes: the shelf on screen is still theirs.
+        if (!known) {
+          setItems([]);
+          setLoadError(true);
+        }
         track("shelf_load_failed", { tab });
       })
       .finally(() => {
         if (current()) setLoading(false);
       });
-  }, [tab]);
+  }, [tab, userId]);
 
   useEffect(() => {
     refetch();
@@ -203,12 +215,17 @@ function SignedInCollection() {
     })
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
+        // The saved copy predates the new order; let the next open reload it.
+        setItems((now) => {
+          cacheShelf(userId, "own", now);
+          return now;
+        });
       })
       .catch(() => {
         setItems(previous);
         setTop5Error(true);
       });
-  }, []);
+  }, [userId]);
   function toggleTop5(id: string) {
     if (top5Ids.includes(id)) saveTop5(top5Ids.filter((x) => x !== id));
     else if (top5Ids.length < 5) saveTop5([...top5Ids, id]);

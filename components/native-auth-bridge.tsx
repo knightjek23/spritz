@@ -20,12 +20,12 @@
 // exist inside Clerk's React context. That is why this lives in a
 // component rather than in lib/native-auth.ts itself.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useTransition } from "react";
 import { useAuth, useClerk, useSignIn } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { NATIVE_HTML_CLASS, isNativeApp } from "@/lib/native";
 import { touchReviewSession } from "@/lib/review-prompt";
-import { handleNativeAuthUrl } from "@/lib/native-auth";
+import { emitNativeAuth, handleNativeAuthUrl } from "@/lib/native-auth";
 import {
   ensureAndroidChannel,
   mayRegisterOnLaunch,
@@ -89,6 +89,16 @@ export function NativeAuthBridge() {
   signInRef.current = signIn;
   setActiveRef.current = setActive;
 
+  // The signed-in page is fetched in a transition, so its end is the moment
+  // that page is on screen. The sign-in wall stays up until then instead of
+  // uncovering the signed-out Home for a second.
+  const [arriving, startArriving] = useTransition();
+  const wasArriving = useRef(false);
+  useEffect(() => {
+    if (wasArriving.current && !arriving) emitNativeAuth({ phase: "settled" });
+    wasArriving.current = arriving;
+  }, [arriving]);
+
   useEffect(() => {
     if (!isNativeApp()) return;
     document.documentElement.classList.add(NATIVE_HTML_CLASS);
@@ -109,8 +119,10 @@ export function NativeAuthBridge() {
 
         const createdAt = clerk.user?.createdAt?.getTime() ?? 0;
         const isNew = Date.now() - createdAt < NEW_ACCOUNT_WINDOW_MS;
-        router.replace(isNew ? "/welcome" : "/");
-        router.refresh();
+        startArriving(() => {
+          router.replace(isNew ? "/welcome" : "/");
+          router.refresh();
+        });
       });
       if (cancelled) handle.remove();
       else remove = () => handle.remove();

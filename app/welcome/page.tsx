@@ -18,6 +18,7 @@
 // first time, etc.).
 
 import { useEffect, useState } from "react";
+import { markTabsStale } from "@/lib/tab-fresh";
 import Link from "next/link";
 import { cleanBottleImageUrl } from "@/lib/bottle-image";
 import { BottleImage } from "@/components/bottle-image";
@@ -184,6 +185,7 @@ function WelcomeInner() {
         if (r.status === "fulfilled" && r.value.ok) {
           track("shelf_item_added", { fragrance_id: picks[i].id, status: "own", source: "onboarding" });
           recordShelfAdd();
+          markTabsStale();
           notePaywallShelfAdd("/welcome"); // D47
         }
       });

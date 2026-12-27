@@ -18,6 +18,7 @@
 // fires the onDelete callback so the parent can refresh its list.
 
 import { useEffect, useState } from "react";
+import { markTabsStale } from "@/lib/tab-fresh";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { cleanBottleImageUrl } from "@/lib/bottle-image";
@@ -93,6 +94,7 @@ export function CardMenu({
         body: JSON.stringify({ id: collectionItemId, price_paid_cents: cents }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      markTabsStale();
       onPriceChange?.(cents);
       setPricing(false);
       setToast({ message: cents === null ? "Price cleared" : "Price saved", tone: "neutral" });
@@ -253,6 +255,7 @@ export function CardMenu({
         setBusy(false);
         return;
       }
+      markTabsStale();
       // Parent refetches the list so the row disappears.
       onDelete?.();
       close();

@@ -13,7 +13,7 @@ export default function NativeAuthGoPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[80vh] flex items-center justify-center px-6">
+        <div data-landing-page className="min-h-[80vh] flex items-center justify-center px-6">
           <SpritzLoader size={72} label="Opening sign-in" showLabel />
         </div>
       }

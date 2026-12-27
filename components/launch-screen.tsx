@@ -296,6 +296,62 @@ const MIST: ReadonlyArray<readonly [number, number, number, number, number, numb
   [39, -20.7, 0.86, 42, 0.48, -5.4],
 ];
 
+/** When the press bottoms out and the first droplet leaves (globals.css). */
+const MIST_START_MS = 950;
+const MIST_FLIGHT_MS = 620;
+/** One timeline for every droplet, from first paint to the last one landing. */
+const MIST_TOTAL_MS = 2000;
+/** Droplets leaving within the same 15ms share a set of keyframes. */
+const MIST_WAVE_MS = 15;
+
+/**
+ * The spray as one block of HTML: 220 round specks and the keyframes they
+ * run on.
+ *
+ * Why not SVG circles with an animation-delay each (the first version): the
+ * phone draws SVG on the same thread that starts the app, so while Spritz
+ * loaded, the spray froze for ~150ms and then ran at half its frame rate
+ * (measured on Josh's iPhone, 2026-12-27). Plain elements animating only
+ * transform and opacity are handed to the graphics layer, which keeps going
+ * however busy the app is. But iOS hands an animation over when it becomes
+ * active, so a delayed one still needs that busy thread at take-off. So no
+ * droplet has a delay: each starts at first paint, with its wait written
+ * into its keyframes (invisible until its wave leaves).
+ *
+ * Static HTML rather than 220 React elements, so there is nothing here for
+ * React to walk through while the app starts.
+ */
+const MIST_HTML = (() => {
+  const pct = (ms: number) => `${((ms / MIST_TOTAL_MS) * 100).toFixed(3)}%`;
+  const waves = new Set<number>();
+  const drops = MIST.map(([dx, dy, r, lag, op, sy]) => {
+    const wave = Math.round(lag / MIST_WAVE_MS);
+    waves.add(wave);
+    const d = (r * 2).toFixed(2);
+    return (
+      `<i style="left:${(2 - r).toFixed(2)}px;top:${(60 + sy - r).toFixed(2)}px;` +
+      `width:${d}px;height:${d}px;--dx:${dx}px;--dy:${dy}px;--op:${op};` +
+      `--op2:${(op * 0.7).toFixed(3)};animation-name:launch-mist-${wave}"></i>`
+    );
+  }).join("");
+  const from = "transform:translate3d(0,0,0) scale(.6)";
+  const css = [...waves]
+    .sort((a, b) => a - b)
+    .map((w) => {
+      const start = MIST_START_MS + w * MIST_WAVE_MS;
+      const end = start + MIST_FLIGHT_MS;
+      return (
+        `@keyframes launch-mist-${w}{` +
+        `0%,${pct(start - 1)}{opacity:0;${from}}` +
+        `${pct(start)}{opacity:var(--op);${from}}` +
+        `${pct(start + MIST_FLIGHT_MS * 0.55)}{opacity:var(--op2)}` +
+        `${pct(end)},to{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(1)}}`
+      );
+    })
+    .join("");
+  return `<style>${css}</style>${drops}`;
+})();
+
 /**
  * Inline, pre-paint. Decides whether this page load gets the launch
  * screen, stamps its paint time, and hands off from the native splash.
@@ -401,10 +457,14 @@ export function LaunchScreen() {
       (window as unknown as { __spritzLaunchT0?: number }).__spritzLaunchT0 ?? 0;
     const remaining = Math.max(0, hold - (performance.now() - t0));
 
-    const t1 = window.setTimeout(() => setPhase("leave"), remaining);
+    const t1 = window.setTimeout(() => {
+      setPhase("leave");
+      // The nav bars get their glass back as the cream starts to clear.
+      document.documentElement.classList.add("launch-leaving");
+    }, remaining);
     const t2 = window.setTimeout(() => {
       setPhase("gone");
-      document.documentElement.classList.remove("launching");
+      document.documentElement.classList.remove("launching", "launch-leaving");
     }, remaining + leave);
     return () => {
       window.clearTimeout(t1);
@@ -420,38 +480,15 @@ export function LaunchScreen() {
       aria-hidden="true"
     >
       {/* The lockup is the pump head: word and nozzle press down together
-          at 800ms and spring back. The mist SVG hangs off the right edge
-          of the word, its nozzle (cx 2, cy 60 ± the slit offset) sitting
+          at 800ms and spring back. The mist box hangs off the right edge
+          of the word, its nozzle (x 2, y 60 ± the slit offset) sitting
           on the x-height line, so the cone is centered on the letters,
           not the em box. */}
       <div className="launch-screen__lockup">
         {/* Playfair wordmark, lowercase, as in the nav brand and the Figma
             launch frame (node 339-12380). */}
         <span className="launch-screen__word font-display">spritz</span>
-        <svg
-          className="launch-screen__mist"
-          viewBox="0 0 120 120"
-          xmlns="http://www.w3.org/2000/svg"
-          focusable="false"
-        >
-          {MIST.map(([dx, dy, r, lag, op, sy], i) => (
-            <circle
-              key={i}
-              className="launch-screen__drop"
-              cx="2"
-              cy={60 + sy}
-              r={r}
-              style={
-                {
-                  "--dx": `${dx}px`,
-                  "--dy": `${dy}px`,
-                  "--lag": `${lag}ms`,
-                  "--op": op,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </svg>
+        <span className="launch-screen__mist" dangerouslySetInnerHTML={{ __html: MIST_HTML }} />
       </div>
     </div>
   );

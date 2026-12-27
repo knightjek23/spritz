@@ -67,7 +67,11 @@ export type AnalyticsEvent =
   // New Year sale home banner. Props: { sale_id }.
   | "sale_banner_shown"
   | "sale_banner_tapped"
-  | "sale_banner_dismissed";
+  | "sale_banner_dismissed"
+  // Google / Apple sign-in in the app (lib/native-auth.ts). Props: { step:
+  // "started" | "returned" | "complete" | "failed", strategy, ms since the
+  // tap, reason? }. Started without returned = lost in the browser sheet.
+  | "native_signin";
 
 export function track(event: AnalyticsEvent, props: Record<string, unknown> = {}) {
   ph()?.capture(event, props);

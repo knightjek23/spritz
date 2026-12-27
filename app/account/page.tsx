@@ -46,17 +46,20 @@ export default async function AccountPage() {
   const { userId } = auth();
   if (!userId) redirect("/sign-in");
 
-  const clerkUser = await currentUser();
-  const email = clerkUser?.emailAddresses[0]?.emailAddress ?? "Not set";
-
   const supabase = createAdminClient();
 
-  // App user record — the source of truth for plan + stripe linkage.
-  const { data: appUser } = await supabase
-    .from("users")
-    .select("id, plan, stripe_customer_id, is_lifetime, pro_source, created_at, trial_ends_at, trial_used_at")
-    .eq("clerk_user_id", userId)
-    .maybeSingle();
+  // Three independent lookups, side by side. The app user record is the
+  // source of truth for plan + stripe linkage.
+  const [clerkUser, { data: appUser }, gender] = await Promise.all([
+    currentUser(),
+    supabase
+      .from("users")
+      .select("id, plan, stripe_customer_id, is_lifetime, pro_source, created_at, trial_ends_at, trial_used_at")
+      .eq("clerk_user_id", userId)
+      .maybeSingle(),
+    getUserGender(),
+  ]);
+  const email = clerkUser?.emailAddresses[0]?.emailAddress ?? "Not set";
 
   const plan = (appUser?.plan ?? "free") as "free" | "pro";
   const isLifetime = appUser?.is_lifetime ?? false;
@@ -238,7 +241,7 @@ export default async function AccountPage() {
       </section>
 
       {/* Suggestions for: the gender asked at sign-up, changeable here (D46) */}
-      <GenderSetting initial={(await getUserGender())?.gender ?? null} />
+      <GenderSetting initial={gender?.gender ?? null} />
 
       {/* Notifications — native shell only, renders nothing on the web */}
       <PushSettings />

@@ -18,6 +18,7 @@
 // remains indexable.
 
 import { auth } from "@clerk/nextjs/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getRecommendations } from "@/lib/recommendations";
 import { ownedBottles, wearDays, wearHistory } from "@/lib/wear-log";
 import { ForYouFeed } from "@/components/for-you-feed";
@@ -32,7 +33,8 @@ export default async function HomePage() {
     return <MarketingHome />;
   }
 
-  const recs = await getRecommendations(userId);
+  // Side by side: the wear prompt doesn't need the recommendations.
+  const [recs, wear] = await Promise.all([getRecommendations(userId), wearData(userId)]);
 
   // Signed in but no `own` items yet (skipped onboarding, hasn't saved
   // anything from a scan) → still show the marketing home. They can do
@@ -43,10 +45,8 @@ export default async function HomePage() {
 
   // "What are you wearing today?" needs the Owned shelf and any entries
   // from the last couple of days (the client picks its local day; see
-  // components/wearing-today). recs.userId is the app user id.
-  const [owned, recent, days] = recs.userId
-    ? await Promise.all([ownedBottles(recs.userId), recentWear(recs.userId), wearDays(recs.userId)])
-    : [[], [], []];
+  // components/wearing-today).
+  const { owned, recent, days } = wear;
 
   return (
     <ForYouFeed
@@ -54,6 +54,21 @@ export default async function HomePage() {
       wearing={<WearingToday owned={owned} recent={recent} days={days} />}
     />
   );
+}
+
+async function wearData(clerkUserId: string) {
+  const { data } = await createAdminClient()
+    .from("users")
+    .select("id")
+    .eq("clerk_user_id", clerkUserId)
+    .maybeSingle();
+  if (!data) return { owned: [], recent: [], days: [] };
+  const [owned, recent, days] = await Promise.all([
+    ownedBottles(data.id),
+    recentWear(data.id),
+    wearDays(data.id),
+  ]);
+  return { owned, recent, days };
 }
 
 /** Entries from UTC yesterday onward: covers every local "today" on earth. */

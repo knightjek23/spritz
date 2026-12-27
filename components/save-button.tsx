@@ -25,6 +25,7 @@
 // an unauthenticated user taps.
 
 import { useState } from "react";
+import { markTabsStale } from "@/lib/tab-fresh";
 import { useRouter } from "next/navigation";
 import { recordShelfAdd } from "@/lib/review-prompt";
 import { track } from "@/lib/analytics";
@@ -94,6 +95,7 @@ export function SaveButton({
         if (res.ok) {
           setItemId(null);
           setState("idle");
+          markTabsStale();
         } else if (res.status === 401 || res.status === 404) {
           setState("auth");
         } else {
@@ -122,6 +124,7 @@ export function SaveButton({
         if (body?.item?.id) setItemId(body.item.id);
         setState("saved");
         recordShelfAdd();
+        markTabsStale();
         track("shelf_item_added", { fragrance_id: fragranceId, status, source: "fragrance_page" });
         notePaywallShelfAdd(window.location.pathname); // D47
         announceShelfAdd();

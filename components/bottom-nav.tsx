@@ -25,10 +25,19 @@
 // tapping another tab returns to the last page you were on inside it, at
 // the same scroll. Tapping the tab you are already in pops it back to its
 // root, or scrolls to the top if you are already at the root.
+//
+// Speed: the pill moves on the tap itself, not when the page arrives, and
+// inside the app every tab is loaded ahead of time (useWarmTabs) so the
+// page is usually already there. On the website only the tab under the
+// finger is loaded early, at touch-down.
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
+import { isNativeApp } from "@/lib/native";
+import { warmShelf } from "@/lib/shelf-cache";
+import { REWARM_EVENT, takeTabsStale } from "@/lib/tab-fresh";
 import { LiquidGlass } from "./liquid-glass/LiquidGlass";
 import {
   TAB_PREFIXES,
@@ -156,10 +165,73 @@ function useKeyboardOpen(): boolean {
   return open;
 }
 
+/** Let the page you just opened finish first, then load the others. */
+const WARM_DELAY_MS = 600;
+/** And once more, because a refresh on arrival drops whatever was loaded. */
+const REWARM_DELAY_MS = 3000;
+
+/**
+ * App only: keep every tab's page loaded, so a tap shows it straight away
+ * instead of waiting on the server. Starts as soon as Clerk is ready, which
+ * is normally while the launch screen is still up. router.prefetch() loads
+ * the full page and Next reuses it for five minutes; asking again before
+ * then costs nothing, so this simply asks after every page change and each
+ * time the app comes back to the front.
+ */
+function useWarmTabs(pathname: string) {
+  const router = useRouter();
+  const { isLoaded, userId } = useAuth();
+  const first = useRef(true);
+  useEffect(() => {
+    if (!isLoaded || !isNativeApp()) return;
+    const warm = () => {
+      if (document.visibilityState !== "visible") return;
+      for (const tab of TABS) {
+        // Signed out, Profile only redirects to sign-in.
+        if (tab.href === "/account" && !userId) continue;
+        const target = lastUrlForTab(tab.href);
+        if (target !== currentUrl()) router.prefetch(target);
+      }
+      if (userId) void warmShelf(userId);
+    };
+    const timer = window.setTimeout(warm, first.current ? 0 : WARM_DELAY_MS);
+    let again = window.setTimeout(warm, REWARM_DELAY_MS);
+    first.current = false;
+    const onRewarm = () => {
+      window.clearTimeout(again);
+      again = window.setTimeout(warm, REWARM_DELAY_MS);
+    };
+    document.addEventListener("visibilitychange", warm);
+    window.addEventListener(REWARM_EVENT, onRewarm);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(again);
+      document.removeEventListener("visibilitychange", warm);
+      window.removeEventListener(REWARM_EVENT, onRewarm);
+    };
+  }, [isLoaded, userId, pathname, router]);
+}
+
 export function BottomNav() {
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const keyboardOpen = useKeyboardOpen();
+  useWarmTabs(pathname);
+
+  // The tab just tapped, until its page arrives. The pill follows this.
+  const [heading, setHeading] = useState<string | null>(null);
+  useEffect(() => {
+    setHeading(null);
+    // A bottle or wear changed since the tabs were loaded: this page opened
+    // instantly from the earlier copy, now bring it up to date in place.
+    if (takeTabsStale()) router.refresh();
+  }, [pathname, router]);
+  useEffect(() => {
+    if (!heading) return;
+    // No page after this long (offline): put the pill back where you are.
+    const t = window.setTimeout(() => setHeading(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [heading]);
 
   function onTabClick(e: React.MouseEvent<HTMLAnchorElement>, tab: Tab, active: boolean) {
     // Let cmd/ctrl/shift/middle clicks open a new browser tab as usual.
@@ -187,7 +259,13 @@ export function BottomNav() {
     // Another tab: go back to wherever it was left, at the same scroll.
     const target = lastUrlForTab(tab.href);
     markTabNavigation(target, "restore");
+    setHeading(tab.href);
     router.push(target, { scroll: false });
+  }
+
+  // Finger down, a moment before the tap counts: get the page moving.
+  function onTabDown(tab: Tab, active: boolean) {
+    if (!active) router.prefetch(lastUrlForTab(tab.href));
   }
 
   // Note: previously hidden on /scan because the camera takeover used
@@ -198,7 +276,9 @@ export function BottomNav() {
   // Index of the currently active tab. Drives the sliding indicator's
   // transform. Returns -1 when no tab matches the current route (e.g.
   // /sign-in, /pricing) — the indicator fades out in that case.
-  const activeIndex = TABS.findIndex((t) => isActiveTab(pathname, t));
+  const activeIndex = TABS.findIndex((t) =>
+    heading ? t.href === heading : isActiveTab(pathname, t),
+  );
 
   return (
     // Floating-pill bottom nav per Figma node 58:12 — Instagram-style
@@ -302,6 +382,7 @@ export function BottomNav() {
               <Link
                 href={tab.href}
                 scroll={false}
+                onPointerDown={() => onTabDown(tab, active)}
                 onClick={(e) => onTabClick(e, tab, active)}
                 aria-current={active ? "page" : undefined}
                 className="relative flex flex-col items-center justify-center gap-1 h-full"

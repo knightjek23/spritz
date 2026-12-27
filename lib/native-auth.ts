@@ -23,6 +23,12 @@
 //   5. handleNativeAuthUrl()   webview   checks the nonce, exchanges the
 //                                        ticket, activates the session
 //
+// Step 5 closes the browser sheet FIRST, then does the exchange. iOS pauses
+// a web view that is hidden behind a full-screen sheet, and activating a
+// Clerk session waits for the page to re-render, so exchanging behind the
+// sheet hung on "Choose an account" until the person closed it by hand
+// (35 seconds on 2026-12-27). See D49.
+//
 // Why the nonce: the ticket arrives through the OS URL router, which any
 // process on the device can invoke. Without a nonce, a crafted deep link
 // could sign this app into an attacker's account (login CSRF). The webview
@@ -30,6 +36,7 @@
 // started. The 60-second single-use token limits the other direction.
 
 import { NATIVE_URL_SCHEME, isNativeApp } from "./native";
+import { track } from "./analytics";
 
 export type NativeOAuthStrategy = "oauth_google" | "oauth_apple";
 
@@ -46,11 +53,39 @@ export const NATIVE_AUTH_EVENT = "spritz:native-auth";
 export type NativeAuthEventDetail =
   | { phase: "started" }
   | { phase: "exchanging" }
+  /** The session is active; the signed-in page is still being fetched. */
   | { phase: "complete" }
+  /** The signed-in page is on screen (components/native-auth-bridge.tsx). */
+  | { phase: "settled" }
   | { phase: "error"; message: string };
 
-function emit(detail: NativeAuthEventDetail) {
+export function emitNativeAuth(detail: NativeAuthEventDetail) {
   window.dispatchEvent(new CustomEvent(NATIVE_AUTH_EVENT, { detail }));
+}
+
+const emit = emitNativeAuth;
+
+/** For the timing on `native_signin`: when the current attempt started. */
+let startedAt = 0;
+let startedWith: NativeOAuthStrategy | null = null;
+function report(step: "started" | "returned" | "complete" | "failed", extra = {}) {
+  track("native_signin", {
+    step,
+    strategy: startedWith,
+    ms: startedAt ? Math.round(performance.now() - startedAt) : null,
+    ...extra,
+  });
+}
+
+/** Close the browser sheet, waiting at most a second. No-op on Android,
+ *  where the deep link already brought the app to the front. */
+async function closeSheet() {
+  try {
+    const { Browser } = await import("@capacitor/browser");
+    await Promise.race([Browser.close(), new Promise((r) => setTimeout(r, 1000))]);
+  } catch {
+    /* already dismissed, or not supported here */
+  }
 }
 
 function makeNonce(): string {
@@ -85,7 +120,10 @@ export async function beginNativeOAuth(strategy: NativeOAuthStrategy): Promise<v
   if (!isNativeApp()) return;
   const nonce = makeNonce();
   setPending(nonce);
+  startedAt = performance.now();
+  startedWith = strategy;
   emit({ phase: "started" });
+  report("started");
 
   const url = new URL("/native-auth/start", window.location.origin);
   url.searchParams.set("strategy", strategy);
@@ -93,8 +131,15 @@ export async function beginNativeOAuth(strategy: NativeOAuthStrategy): Promise<v
 
   // Dynamic import keeps the plugin out of the web bundle's critical
   // path; it is only ever executed inside the shell.
-  const { Browser } = await import("@capacitor/browser");
-  await Browser.open({ url: url.toString(), presentationStyle: "fullscreen" });
+  try {
+    const { Browser } = await import("@capacitor/browser");
+    await Browser.open({ url: url.toString(), presentationStyle: "fullscreen" });
+  } catch {
+    // Never leave the button on "Opening…" with nothing opening.
+    setPending(null);
+    emit({ phase: "error", message: "Couldn't open sign-in. Try again." });
+    report("failed", { reason: "open" });
+  }
 }
 
 /**
@@ -154,6 +199,8 @@ export async function handleNativeAuthUrl(
   }
   setPending(null);
   emit({ phase: "exchanging" });
+  report("returned");
+  await closeSheet();
 
   try {
     const result = await signIn.create({ strategy: "ticket", ticket: parsed.ticket });
@@ -162,10 +209,12 @@ export async function handleNativeAuthUrl(
         phase: "error",
         message: "Sign-in didn't finish. Try again.",
       });
+      report("failed", { reason: "status" });
       return false;
     }
     await setActive({ session: result.createdSessionId });
     emit({ phase: "complete" });
+    report("complete");
     return true;
   } catch {
     // Expired or already-used ticket lands here. Recoverable: the user
@@ -174,13 +223,7 @@ export async function handleNativeAuthUrl(
       phase: "error",
       message: "That sign-in link expired. Try again.",
     });
+    report("failed", { reason: "exchange" });
     return false;
-  } finally {
-    try {
-      const { Browser } = await import("@capacitor/browser");
-      await Browser.close();
-    } catch {
-      /* browser already dismissed */
-    }
   }
 }

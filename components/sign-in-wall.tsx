@@ -48,6 +48,8 @@ const SKIP_KEY = "spritz.wall.skipped";
 const OPEN_PREFIXES = ["/sign-in", "/sign-up", "/native-auth", "/legal", "/support"];
 
 type Phase = "idle" | "started" | "exchanging" | "error";
+/** Once signed in, the longest the wall waits for the signed-in page. */
+const ARRIVE_MAX_MS = 6000;
 
 function skipped(): boolean {
   try {
@@ -77,7 +79,8 @@ export function SignInWall() {
     eligible &&
     !dismissed &&
     isLoaded &&
-    !isSignedIn &&
+    // Stays up through "Signing you in…" until the signed-in page is ready.
+    (!isSignedIn || phase === "exchanging") &&
     !OPEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   // Progress and errors from the browser round trip.
@@ -90,12 +93,20 @@ export function SignInWall() {
         setPhase("error");
       } else {
         setError(null);
-        setPhase(d.phase === "complete" ? "idle" : d.phase);
+        // "complete" keeps "Signing you in…" up; "settled" lets go.
+        setPhase(d.phase === "settled" ? "idle" : d.phase === "complete" ? "exchanging" : d.phase);
       }
     }
     window.addEventListener(NATIVE_AUTH_EVENT, onEvent);
     return () => window.removeEventListener(NATIVE_AUTH_EVENT, onEvent);
   }, [open]);
+
+  // Never trap a signed-in person behind the wall if "settled" is missed.
+  useEffect(() => {
+    if (!isSignedIn || phase !== "exchanging") return;
+    const t = window.setTimeout(() => setPhase("idle"), ARRIVE_MAX_MS);
+    return () => window.clearTimeout(t);
+  }, [isSignedIn, phase]);
 
   // Back from the browser without finishing (cancelled): reset the button.
   useEffect(() => {

@@ -612,3 +612,15 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
 - **Also fixed:** both billing webhooks check for another active plan before downgrading someone to Free.
 - **Check:** `npm run test:sale`. "+paywalla" / "+paywallb" accounts see the sale while the switch is off.
 - **Decided by:** Josh (approved in chat 2026-12-26)
+
+## D49 — App sign-in: end the old session first, close the sheet first
+
+- **Seen (2026-12-27 recording):** "Unauthorized request" JSON after choosing a Google account, then a second try stuck on "Choose an account" for 35 seconds.
+- **Cause 1:** the browser sheet still held the previous session; `/native-auth/go` signed it out and started Google in the same breath, and Clerk refused Google's reply. **Fix:** `/native-auth/start` ends that session on the server first, and on iPhone `/native-auth/complete` ends the sheet's session once the app has its ticket (Android's sheet shares Chrome's cookies, so not there). Account switching (D30) still works.
+- **Cause 2:** the app finished signing in behind the full-screen sheet, where iOS pauses it. **Fix:** close the sheet, then exchange the ticket. The sign-in wall stays up with "Signing you in" until the signed-in page is ready.
+- **Measure:** `native_signin` { step: started / returned / complete / failed, ms }.
+
+## D50 — Tabs loaded ahead, spray on the graphics layer
+
+- **Tabs:** in the app, every tab's full page is loaded ahead and reused for up to five minutes; the pill moves on tap; the Shelf draws from memory and updates behind. Shelf and wear changes call `markTabsStale()` (`lib/tab-fresh.ts`) so the next page refreshes itself.
+- **Spray:** 220 plain elements on one timeline with no delays, instead of SVG circles, so app start-up can't stall it. Same droplets and timing.

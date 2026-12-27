@@ -15,6 +15,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { isNativeApp } from "@/lib/native";
 import { track } from "@/lib/analytics";
+import { SpritzLoader } from "@/components/spritz-loader";
 import {
   NATIVE_AUTH_EVENT,
   beginNativeOAuth,
@@ -90,7 +91,7 @@ export function NativeSocialButtons({ mode }: { mode: "sign-in" | "sign-up" }) {
         setPhase("error");
       } else {
         setError(null);
-        setPhase(detail.phase === "complete" ? "idle" : detail.phase);
+        setPhase(detail.phase === "complete" || detail.phase === "settled" ? "idle" : detail.phase);
       }
     }
     window.addEventListener(NATIVE_AUTH_EVENT, onEvent);
@@ -153,9 +154,8 @@ export function NativeSocialButtons({ mode }: { mode: "sign-in" | "sign-up" }) {
   if (!native) return null;
   if (authLoaded && isSignedIn) {
     return (
-      <p className="font-mono text-xs uppercase tracking-widest text-slate mb-6">
-        Signed in
-      </p>
+      // Signed in and on the way to Home. Moving, so it never reads as stuck.
+      <SpritzLoader size={72} label="Signing you in" showLabel />
     );
   }
 

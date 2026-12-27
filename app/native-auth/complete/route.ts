@@ -23,6 +23,7 @@ import {
   PENDING_COOKIE,
 } from "@/lib/native-auth-cookie";
 import { NATIVE_URL_SCHEME } from "@/lib/native";
+import { clearSessionCookies, endBrowserSession } from "@/lib/native-auth-session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ function plain(status: number, body: string) {
 }
 
 export async function GET(req: NextRequest) {
-  const { userId } = auth();
+  const { userId, sessionId } = auth();
   if (!userId) {
     return plain(401, "Sign-in didn't complete. Go back to the Spritz app and try again.");
   }
@@ -63,5 +64,14 @@ export async function GET(req: NextRequest) {
   // in the same browser cannot mint a second token for the same nonce.
   res.cookies.set(NONCE_COOKIE, "", { path: NONCE_COOKIE_PATH, maxAge: 0 });
   res.cookies.set(PENDING_COOKIE, "", { path: "/", maxAge: 0 });
+
+  // The app gets its own session from the ticket, so the one in this
+  // browser sheet has done its job. Ending it means the next sign-in starts
+  // clean. Not on Android: there the sheet is a Chrome tab sharing Chrome's
+  // cookies, and this would sign the person out of the website.
+  if (sessionId && !/android/i.test(req.headers.get("user-agent") ?? "")) {
+    await endBrowserSession(sessionId);
+    clearSessionCookies(req, res);
+  }
   return res;
 }

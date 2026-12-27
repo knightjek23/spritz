@@ -22,6 +22,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { rewarmTabs } from "@/lib/tab-fresh";
 import { BottleImage } from "@/components/bottle-image";
 import { StreakToast } from "@/components/streak-toast";
 import { CheckinOffer } from "@/components/checkin-offer";
@@ -136,6 +137,7 @@ export function WearingToday({
       // which still showed the empty picker, so the bottle looked
       // "unchosen" even though the entry was saved and the streak counted.
       router.refresh();
+      rewarmTabs();
     } catch {
       setError("Couldn't save that. Try again.");
     } finally {
@@ -158,6 +160,7 @@ export function WearingToday({
       const res = await fetch(`/api/wear?id=${entry.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(String(res.status));
       router.refresh(); // same reason as in log()
+      rewarmTabs();
     } catch {
       // Put back exactly what was shown, rather than recomputing from the
       // server's day list: that list predates today's log, so the recompute

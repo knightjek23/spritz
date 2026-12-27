@@ -5,6 +5,7 @@
 // server-fetched entries and updated optimistically.
 
 import { useState } from "react";
+import { markTabsStale } from "@/lib/tab-fresh";
 import Link from "next/link";
 import { BottleImage } from "@/components/bottle-image";
 import type { WearEntry } from "@/lib/wear-log";
@@ -30,6 +31,7 @@ export function WearHistoryList({ initial }: { initial: WearEntry[] }) {
     try {
       const res = await fetch(`/api/wear?id=${entry.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(String(res.status));
+      markTabsStale();
     } catch {
       setEntries(prev);
     } finally {

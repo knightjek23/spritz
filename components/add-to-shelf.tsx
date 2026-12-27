@@ -19,6 +19,7 @@
 // scaled from its 64px artboard to a 44px tap target.
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { markTabsStale } from "@/lib/tab-fresh";
 import { SearchAutocomplete } from "@/components/search-autocomplete";
 import { TrialCta } from "@/components/trial-cta";
 import { track } from "@/lib/analytics";
@@ -104,6 +105,7 @@ export function AddToShelf({
       setNotice({ kind: "added", name: f.name });
       track("shelf_item_added", { fragrance_id: f.id, status, source: "shelf_search" });
       recordShelfAdd();
+      markTabsStale();
       announceShelfAdd();
       notePaywallShelfAdd(window.location.pathname); // D47
       closeSearch();

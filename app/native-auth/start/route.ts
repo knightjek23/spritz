@@ -10,6 +10,8 @@
 // and a query param would not survive a sign-in-to-sign-up transfer.
 
 import { NextResponse, type NextRequest } from "next/server";
+import { auth } from "@clerk/nextjs/server";
+import { clearSessionCookies, endBrowserSession } from "@/lib/native-auth-session";
 import {
   COOKIE_MAX_AGE_SECONDS,
   NONCE_COOKIE,
@@ -23,7 +25,7 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED_STRATEGIES = new Set(["oauth_google", "oauth_apple"]);
 
-export function GET(req: NextRequest) {
+export async function GET(req: NextRequest) {
   const strategy = req.nextUrl.searchParams.get("strategy") ?? "";
   const nonce = req.nextUrl.searchParams.get("nonce") ?? "";
 
@@ -31,10 +33,20 @@ export function GET(req: NextRequest) {
     return new NextResponse("Bad native auth request.", { status: 400 });
   }
 
+  // A session already in this browser is left over from an earlier sign-in
+  // (see native-auth-go.tsx). End it here, on the server, before Clerk's
+  // script loads. Signing out inside /go and starting Google straight after
+  // replaced Clerk's client cookie while the Google attempt was being
+  // created, so Google's reply came back to a client that didn't own it:
+  // a page of raw JSON, "Unauthorized request" (seen 2026-12-27).
+  const { sessionId } = auth();
+  if (sessionId) await endBrowserSession(sessionId);
+
   const next = new URL("/native-auth/go", req.nextUrl.origin);
   next.searchParams.set("strategy", strategy);
 
   const res = NextResponse.redirect(next, 302);
+  if (sessionId) clearSessionCookies(req, res);
   // Five minutes is generous for a Google account chooser and tight enough
   // that a stale cookie cannot be picked up by a later, unrelated flow.
   res.cookies.set(NONCE_COOKIE, nonce, {

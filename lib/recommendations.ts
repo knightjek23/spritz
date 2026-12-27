@@ -213,13 +213,17 @@ export async function getRecommendations(clerkUserId: string): Promise<Recommend
   if (!appUser) return empty;
 
   // 1. The whole Owned shelf, so any bottle can be a seed.
-  const { data: ownedRows } = await supabase
-    .from("collection_items")
-    .select("fragrance:fragrances(*)")
-    .eq("user_id", appUser.id)
-    .eq("status", "own")
-    .order("added_at", { ascending: false })
-    .limit(SHELF_LIMIT);
+  //    Fetched together with step 4's list; neither needs the other.
+  const [{ data: ownedRows }, { data: allOwnedIds }] = await Promise.all([
+    supabase
+      .from("collection_items")
+      .select("fragrance:fragrances(*)")
+      .eq("user_id", appUser.id)
+      .eq("status", "own")
+      .order("added_at", { ascending: false })
+      .limit(SHELF_LIMIT),
+    supabase.from("collection_items").select("fragrance_id").eq("user_id", appUser.id),
+  ]);
 
   const owned = (ownedRows ?? [])
     .map((r) => (r as unknown as { fragrance: Fragrance }).fragrance)
@@ -247,10 +251,6 @@ export async function getRecommendations(clerkUserId: string): Promise<Recommend
   };
 
   // 4. Everything on the shelf in any bucket is "seen".
-  const { data: allOwnedIds } = await supabase
-    .from("collection_items")
-    .select("fragrance_id")
-    .eq("user_id", appUser.id);
   const seenIds = new Set((allOwnedIds ?? []).map((r) => r.fragrance_id));
 
   // 5. Fan out similarity from each seed, in parallel.
