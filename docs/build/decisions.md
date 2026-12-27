@@ -603,3 +603,12 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
   | Trial or purchase within 7 days | 3 (of 77) |
   | Came back on another day | read once the week matures |
 - **Decided by:** Josh (approved in chat 2026-12-19)
+
+## D48 — New Year price on Annual (Dec 28, 2026 to Jan 10, 2027)
+
+- **Decision:** Annual is $19.99 for the first year, then $29.99. Monthly trial and Lifetime unchanged. Never extended. Not offered in the UK. Website joins only once Stripe's renewal reminder emails are on.
+- **How:** `lib/sale.ts` holds the switch, dates and copy. The promotion (banner, gate lines, tags) follows the switch; the Annual price always follows what will be charged (`firstYear` in `lib/native/purchases.ts` for the apps, `lib/sale-server.ts` for the web).
+- **iPhone:** Apple allows one intro offer per person across Monthly and Annual, so anyone who has had the trial sees the regular price.
+- **Also fixed:** both billing webhooks check for another active plan before downgrading someone to Free.
+- **Check:** `npm run test:sale`. "+paywalla" / "+paywallb" accounts see the sale while the switch is off.
+- **Decided by:** Josh (approved in chat 2026-12-26)

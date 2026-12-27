@@ -59,6 +59,10 @@ function load(): Promise<Loaded> {
             // Whether the store offered this store account the free trial.
             // Null means no offer: the intro sheet and trial CTAs stay hidden.
             monthly_trial: plans.monthly?.trial ?? null,
+            // The first-year price this person would be charged on Annual.
+            // Null: the regular price (no offer, or not eligible).
+            annual_first_year: plans.annual?.firstYear?.first ?? null,
+            annual_options: plans.annual?.storeOptions ?? null,
             // Google Play: which options Play returned (offer ids included).
             monthly_options: plans.monthly?.storeOptions ?? null,
           });

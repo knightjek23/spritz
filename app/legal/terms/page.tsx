@@ -47,7 +47,10 @@ export default function TermsPage() {
         </li>
         <li>
           <strong>Annual</strong> is billed in full at purchase and renews
-          yearly until cancelled. It does not include a trial.
+          yearly until cancelled. It does not include a trial. If we offer a
+          lower price for the first year, that price is charged at purchase and
+          the plan then renews at the regular yearly price shown with the
+          offer, until you cancel.
         </li>
         <li>
           <strong>Lifetime</strong> is a single payment with no renewal.

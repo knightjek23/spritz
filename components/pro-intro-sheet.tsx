@@ -41,6 +41,8 @@ import { MONTHLY_PRICE, TRIAL_DAYS } from "@/lib/trial";
 import { monthlyPriceFor, useStorePrices } from "@/lib/native/store-prices";
 import { isNativeApp } from "@/lib/native";
 import { rememberProDevice, wasProOnDevice } from "@/lib/pro-device";
+import { saleCopy } from "@/lib/sale";
+import { useSale } from "@/lib/sale-client";
 import { track, trackDiagnostic } from "@/lib/analytics";
 import {
   decide,
@@ -220,6 +222,10 @@ export function ProIntroSheet() {
   const prices = useStorePrices();
   const price = monthlyPriceFor(prices, MONTHLY_PRICE);
   const storeName = prices.status !== "web" && prices.platform === "android" ? "Google Play" : "the App Store";
+  const sale = useSale();
+  // Read inside the async trigger check without restarting it.
+  const saleRef = useRef(sale);
+  saleRef.current = sale;
 
   useEffect(() => setMounted(true), []);
 
@@ -345,6 +351,8 @@ export function ProIntroSheet() {
           already_pro: false,
           signed_in: Boolean(user),
           trial_offered: trialOffered,
+          sale_id: saleRef.current.saleId,
+          first_year_price: saleRef.current.annual !== null,
         });
         setOpen(true);
       } finally {
@@ -475,6 +483,9 @@ export function ProIntroSheet() {
 
           <div className="flex-1 min-h-3" aria-hidden />
           <div>
+            {sale.promo && sale.iphone && (
+              <p className="text-sm text-ink leading-snug mb-3">{saleCopy.trialNote}</p>
+            )}
             <p className="text-[11px] text-slate leading-snug mb-3">
               By tapping Start free trial you agree to the{" "}
               <a href="/legal/terms" className="underline underline-offset-2 text-ink">

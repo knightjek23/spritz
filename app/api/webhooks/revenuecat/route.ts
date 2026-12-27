@@ -20,6 +20,7 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { grantPro, revokePro, setTrialWindow, storeToSource } from "@/lib/billing/entitlement";
+import { lookupPro } from "@/lib/billing/revenuecat";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -121,10 +122,25 @@ export async function POST(req: Request) {
 
     // Subscription lapsed for real → drop to Free. Lifetime buyers and
     // users whose Pro came from another billing system are left alone.
-    case "EXPIRATION":
-      await revokePro(clerkUserId, source);
+    //
+    // Ask RevenueCat first: one plan ending is not the person ending. On
+    // Google Play monthly and annual are separate products, so an old
+    // monthly plan can expire after someone has bought annual. A temporary
+    // failure answers 503 so RevenueCat sends the event again; a missing or
+    // refused key falls back to trusting the event, as before.
+    case "EXPIRATION": {
+      const now = await lookupPro(clerkUserId);
+      if (now.status === "unavailable") {
+        return NextResponse.json({ error: "revenuecat_unavailable" }, { status: 503 });
+      }
+      if (now.status === "ok" && now.active) {
+        await grantPro(clerkUserId, now.source, { lifetime: now.lifetime });
+      } else {
+        await revokePro(clerkUserId, source);
+      }
       await setTrialWindow(clerkUserId, null);
       break;
+    }
 
     // CANCELLATION = auto-renew turned off but access continues until the
     // period ends; RevenueCat sends EXPIRATION when it actually lapses.

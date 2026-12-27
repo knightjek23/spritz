@@ -29,6 +29,7 @@ import { TrendingFeeds } from "./trending-feeds";
 import { SeasonalSuggestions } from "./seasonal-suggestions";
 import { SaveMoney } from "./save-money";
 import { FindFragranceSection } from "./find-fragrance-section";
+import { SaleBanner } from "./sale-banner";
 import {
   MostAddedToCollection,
   MostClickedToBuy,
@@ -47,6 +48,10 @@ export function ForYouFeed({
       {/* 0. Today's wear prompt — above everything, since it is the one
             thing the user does on the home screen rather than reads. */}
       {wearing}
+
+      {/* 0a. New Year price. Renders nothing unless the sale is on and this
+            person would really be charged it. */}
+      <SaleBanner />
 
       {/* 1. Primary CTAs — Library (primary), Scan (secondary),
             Search (tertiary text link). Mirrors components/marketing-home

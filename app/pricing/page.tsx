@@ -17,6 +17,8 @@ import { getPushPermission, requestPushAndRegister, resolvePushSupport } from "@
 import { MONTHLY_PRICE, trialPrimer, trialTimeline } from "@/lib/trial";
 import { purchasePro, restorePro } from "@/lib/native/purchases";
 import { useStorePrices } from "@/lib/native/store-prices";
+import { saleCopy, type AnnualOffer } from "@/lib/sale";
+import { useSale } from "@/lib/sale-client";
 
 type Plan = "monthly" | "annual" | "lifetime";
 
@@ -115,7 +117,14 @@ const FEATURE_MATRIX: Array<{ label: string; free: string; pro: string }> = [
 // Prices in the FAQ follow the same rule as the plan card: USD on the web,
 // the store's localized strings in the apps, and no amounts at all while
 // the store hasn't answered (Play Subscriptions policy, Nov 2, 2026).
-type FaqPrices = { monthly: string; annual: string; lifetime: string; web: boolean } | null;
+type FaqPrices = {
+  monthly: string;
+  annual: string;
+  lifetime: string;
+  web: boolean;
+  /** Set when this person would be charged a lower first year on Annual. */
+  firstYear: AnnualOffer | null;
+} | null;
 
 function buildFaq(p: FaqPrices): Array<{ q: string; a: string }> {
   return [
@@ -130,7 +139,7 @@ function buildFaq(p: FaqPrices): Array<{ q: string; a: string }> {
   {
     q: "Is there a free trial?",
     a: p
-      ? `Yes — the Monthly plan comes with a 7-day free trial. You get full Pro access for a week, and you won't be charged until it ends. Cancel anytime before then and you pay nothing, and the most you'd ever be charged after a trial is ${p.monthly}. The Annual plan has no trial — it's billed upfront at ${p.annual}${p.web ? " (~$2.50/mo)" : ""}. And the Free plan is always free: scan unlimited bottles, save up to 10 fragrances, and see when a cheaper match exists.`
+      ? `Yes — the Monthly plan comes with a 7-day free trial. You get full Pro access for a week, and you won't be charged until it ends. Cancel anytime before then and you pay nothing, and the most you'd ever be charged after a trial is ${p.monthly}. The Annual plan has no trial — it's billed upfront ${p.firstYear ? `at ${p.firstYear.first} for your first year, then ${p.firstYear.regular} a year` : `at ${p.annual}${p.web ? " (~$2.50/mo)" : ""}`}. And the Free plan is always free: scan unlimited bottles, save up to 10 fragrances, and see when a cheaper match exists.`
       : "Yes — the Monthly plan comes with a 7-day free trial. You get full Pro access for a week, and you won't be charged until it ends. Cancel anytime before then and you pay nothing. The Annual plan has no trial — it's billed upfront for the year. And the Free plan is always free: scan unlimited bottles, save up to 10 fragrances, and see when a cheaper match exists.",
   },
   {
@@ -203,6 +212,12 @@ function PricingContent() {
   // "Upgrade" to someone who's already Pro.
   const isAlreadyPro = user?.publicMetadata?.plan === "pro";
 
+  // New Year sale (lib/sale.ts). `firstYear` is what they'd really be charged
+  // for Annual today, whether or not the sale is being promoted.
+  const sale = useSale();
+  const firstYear = sale.annual;
+  const annualDeal = selected === "annual" ? firstYear : null;
+
   // paywall_viewed, once per visit, after Clerk loads so already_pro is real.
   const paywallTracked = useRef(false);
   useEffect(() => {
@@ -214,7 +229,10 @@ function PricingContent() {
         consumePaywallTrigger() ?? (search.get("plan") === "monthly" ? "intro_sheet" : "direct"),
       already_pro: isAlreadyPro,
       signed_in: Boolean(isSignedIn),
+      sale_id: sale.saleId,
     });
+    // Once per visit; the sale is read, not watched.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, isSignedIn, isAlreadyPro, search]);
 
   // Native + Monthly: before the store sheet, offer the day-5 reminder
@@ -269,6 +287,8 @@ function PricingContent() {
       surface: "pricing",
       plan,
       rail: !native ? "stripe" : platform === "android" ? "play_store" : "app_store",
+      sale_id: sale.saleId,
+      first_year_price: plan === "annual" && firstYear !== null,
     });
     if (native) {
       setBusy(true);
@@ -294,6 +314,7 @@ function PricingContent() {
       return;
     }
     setBusy(true);
+    setNotice(null);
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
@@ -306,7 +327,14 @@ function PricingContent() {
       } else {
         // Surface a clearer error so the button doesn't just hang.
         console.error("[pricing] checkout returned no url:", data);
+        setNotice(
+          data.error === "already_pro"
+            ? "You're already Pro. Manage your plan from your account."
+            : "Couldn't start checkout. Try again in a moment.",
+        );
       }
+    } catch {
+      setNotice("Couldn't start checkout. Try again in a moment.");
     } finally {
       setBusy(false);
     }
@@ -341,7 +369,7 @@ function PricingContent() {
   const storePlan = nativePlans?.[selected] ?? null;
   // Native without store prices: no amount anywhere (never the USD fallback).
   const noAmount = !mounted || prices.status === "loading" || prices.status === "unavailable";
-  const plan = noAmount
+  const basePlan = noAmount
     ? {
         ...web,
         price: "",
@@ -368,6 +396,10 @@ function PricingContent() {
               : web.sub,
       }
     : web;
+  const plan =
+    annualDeal && !noAmount
+      ? { ...basePlan, price: annualDeal.first, unit: " first year", sub: `${saleCopy.terms(annualDeal)}.` }
+      : basePlan;
 
   // Trial copy quotes the same price the purchase sheet will show.
   const monthlyPrice: string | null = !mounted
@@ -382,13 +414,14 @@ function PricingContent() {
     !mounted
       ? null
       : !native
-      ? { monthly: PLANS.monthly.price, annual: PLANS.annual.price, lifetime: PLANS.lifetime.price, web: true }
+      ? { monthly: PLANS.monthly.price, annual: PLANS.annual.price, lifetime: PLANS.lifetime.price, web: true, firstYear }
       : nativePlans
         ? {
             monthly: nativePlans.monthly.priceString,
             annual: nativePlans.annual.priceString,
             lifetime: nativePlans.lifetime.priceString,
             web: false,
+            firstYear,
           }
         : null,
   );
@@ -439,7 +472,9 @@ function PricingContent() {
               }`}
             >
               {PLANS[key].label}
-              {key === "annual" && (
+              {/* "-50%" compares the regular price with Monthly. Beside a
+                  first-year price it would read as the sale discount. */}
+              {key === "annual" && !firstYear && (
                 <span className="ml-2 inline-block px-1.5 py-0.5 bg-brass text-ink text-[10px] font-mono uppercase tracking-wider rounded-full">
                   -50%
                 </span>
@@ -460,6 +495,11 @@ function PricingContent() {
           selected === "annual" ? "brass-sweep" : "border-2 border-emerald"
         }`}
       >
+        {annualDeal && sale.promo && (
+          <p className="inline-block mb-2 px-2 py-1 bg-brass text-ink text-[11px] uppercase tracking-wider">
+            {saleCopy.tag}
+          </p>
+        )}
         <div className="flex items-baseline justify-between mb-1">
           <h2 className="font-display text-3xl">{plan.label}</h2>
           <span className="font-display text-3xl">
@@ -467,7 +507,11 @@ function PricingContent() {
             <span className="text-sm text-slate font-sans">{plan.unit}</span>
           </span>
         </div>
-        <p className="text-sm text-slate mb-5">{plan.sub}</p>
+        {/* The renewal price is part of the offer, so it gets full ink. */}
+        <p className={`text-sm mb-5 ${annualDeal ? "text-ink" : "text-slate"}`}>{plan.sub}</p>
+        {selected === "monthly" && sale.promo && sale.iphone && !(storePlan && storePlan.trial === null) && (
+          <p className="text-sm text-ink mb-5">{saleCopy.trialNote}</p>
+        )}
 
         {!isAlreadyPro && (
           <button
@@ -485,8 +529,13 @@ function PricingContent() {
                 ? "Get Lifetime"
                 : selected === "monthly" && !(storePlan && storePlan.trial === null)
                   ? "Start free trial"
-                  : `Start Pro · ${plan.cadence}`}
+                  : annualDeal
+                    ? saleCopy.cta(annualDeal)
+                    : `Start Pro · ${plan.cadence}`}
           </button>
+        )}
+        {!isAlreadyPro && annualDeal && !noAmount && (
+          <p className="mt-2 text-center text-base text-ink">{saleCopy.underCta(annualDeal)}</p>
         )}
 
         {primerOpen && (
@@ -551,7 +600,7 @@ function PricingContent() {
             renewal terms and link the Terms of Use and Privacy Policy. The
             store build uses Apple's standard EULA (also linked from the App
             Store description); the web links our own terms. */}
-        {isSignedIn && !isAlreadyPro && (
+        {(isSignedIn || annualDeal) && !isAlreadyPro && (
           <p className="mt-4 text-center text-[11px] leading-relaxed text-slate">
             {!native
               ? "Subscriptions renew automatically until cancelled. Manage or cancel anytime from your account. "
@@ -654,8 +703,13 @@ function PricingContent() {
                 ? "Unavailable right now"
                 : selected === "lifetime"
                   ? `Get Lifetime · ${plan.price}`
-                  : `Go Pro · ${plan.price}${plan.unit}`}
+                  : annualDeal
+                    ? saleCopy.cta(annualDeal)
+                    : `Go Pro · ${plan.price}${plan.unit}`}
           </button>
+          {annualDeal && !noAmount && (
+            <p className="mb-3 text-base text-ink">{saleCopy.underCta(annualDeal)}</p>
+          )}
           <p className="text-xs text-slate font-mono uppercase tracking-widest">
             Cancel anytime · {isSignedIn ? "Secure" : "30-second"} signup
           </p>

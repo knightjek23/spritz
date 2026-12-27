@@ -22,6 +22,7 @@ import { useUser } from "@clerk/nextjs";
 import { isNativeApp, nativePlatform } from "@/lib/native";
 import { restorePro } from "@/lib/native/purchases";
 import { ManageSubscriptionButton } from "@/components/account-actions";
+import { SaleAccountLine } from "@/components/sale-banner";
 
 type Source = "stripe" | "apple" | "play" | null;
 
@@ -130,6 +131,7 @@ export function PlanActions({
 
   return (
     <>
+      <SaleAccountLine />
       <Link
         href="/pricing"
         className="block w-full bg-emerald text-cream py-3 font-medium text-center hover:bg-emerald/90 transition"

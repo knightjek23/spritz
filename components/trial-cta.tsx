@@ -20,6 +20,8 @@ import Link from "next/link";
 import { MONTHLY_PRICE, trialCta } from "@/lib/trial";
 import { trackProGateCta, type ProFeature } from "@/lib/pro-events";
 import { monthlyPriceFor, useStorePrices } from "@/lib/native/store-prices";
+import { saleCopy } from "@/lib/sale";
+import { useSale } from "@/lib/sale-client";
 
 let eligibility: Promise<boolean> | null = null;
 function trialAvailable(): Promise<boolean> {
@@ -55,6 +57,7 @@ export function TrialCta({
   const price = monthlyPriceFor(prices, MONTHLY_PRICE);
   // Native: only offer the trial when the store itself has a free intro offer.
   const storeHasTrial = prices.status !== "ready" || prices.plans.monthly.trial !== null;
+  const sale = useSale();
   const offer = available && price !== null && storeHasTrial ? trialCta(price) : null;
 
   return (
@@ -67,6 +70,7 @@ export function TrialCta({
         {offer ? offer.label : "Unlock with Pro"}
       </Link>
       {offer && <p className="text-sm text-ink">{offer.sub}</p>}
+      {sale.promo && sale.annual && <p className="text-sm text-ink">{saleCopy.gate(sale.annual)}</p>}
     </div>
   );
 }

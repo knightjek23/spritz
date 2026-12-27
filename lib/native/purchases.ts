@@ -24,6 +24,7 @@ import { isNativeApp, nativePlatform } from "@/lib/native";
 import type {
   PurchasesOfferings,
   PurchasesPackage,
+  PurchasesStoreProduct,
   CustomerInfo,
 } from "@revenuecat/purchases-capacitor";
 
@@ -41,8 +42,13 @@ const PACKAGE_IDS: Record<PurchasePlan, string[]> = {
 
 export interface NativePlanInfo {
   plan: PurchasePlan;
-  /** Localized, from the store: "$4.99", "€4,99". */
+  /** Localized, from the store: "$4.99", "€4,99". Always the regular price. */
   priceString: string;
+  /**
+   * A cheaper paid first year the store will really charge this person
+   * (Annual only), with the price it renews at. Null: they pay priceString.
+   */
+  firstYear: { first: string; regular: string } | null;
   /** Localized intro-offer price when the store has one ("$0.00" for a free trial). */
   introPriceString: string | null;
   /** Human trial length when the intro offer is free: "7 days". */
@@ -168,6 +174,66 @@ function describeTrial(pkg: PurchasesPackage): string | null {
 }
 
 /**
+ * The first-year price in a store product, if it has one. Pure, so
+ * scripts/test-sale.ts can check it. It says what the store has set up; on
+ * iPhone the caller still has to ask whether this person can use it.
+ */
+export function firstYearOffer(
+  product: Pick<PurchasesStoreProduct, "price" | "priceString" | "introPrice" | "defaultOption">,
+  platform: "ios" | "android",
+): { first: string; regular: string } | null {
+  if (platform === "android") {
+    // defaultOption is the option purchasePackage() buys. Play only returns
+    // offers this Google account can use, so no separate check is needed.
+    const intro = product.defaultOption?.introPhase;
+    const full = product.defaultOption?.fullPricePhase;
+    if (!intro || !full || intro.price.amountMicros >= full.price.amountMicros) return null;
+    const { unit, value } = intro.billingPeriod;
+    const oneYear = (String(unit) === "YEAR" && value === 1) || (String(unit) === "MONTH" && value === 12);
+    if (!oneYear || (intro.billingCycleCount ?? 1) !== 1) return null;
+    return { first: intro.price.formatted, regular: full.price.formatted };
+  }
+  const intro = product.introPrice;
+  if (!intro || intro.price <= 0 || intro.price >= product.price) return null;
+  const unit = intro.periodUnit.toUpperCase();
+  const oneYear =
+    intro.cycles === 1 &&
+    ((unit === "YEAR" && intro.periodNumberOfUnits === 1) ||
+      (unit === "MONTH" && intro.periodNumberOfUnits === 12));
+  return oneYear ? { first: intro.priceString, regular: product.priceString } : null;
+}
+
+/** INTRO_ELIGIBILITY_STATUS_ELIGIBLE. Every other answer means the regular price. */
+const INTRO_ELIGIBLE = 2;
+
+/**
+ * The first-year price this person will actually get on Annual. Apple
+ * allows one intro offer per person across Monthly and Annual, so anyone who
+ * has had the free trial pays the regular price and must be shown it.
+ */
+async function annualFirstYear(
+  pkg: PurchasesPackage,
+  platform: "ios" | "android",
+): Promise<{ first: string; regular: string } | null> {
+  const offer = firstYearOffer(pkg.product, platform);
+  if (!offer || platform === "android") return offer;
+  try {
+    const { Purchases } = await sdk();
+    const id = pkg.product.identifier;
+    const res = await Purchases.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: [id] });
+    return res[id]?.status === INTRO_ELIGIBLE ? offer : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Android: priceString can carry the offer's price, so read the regular one. */
+function regularPriceString(pkg: PurchasesPackage): string {
+  const full = pkg.product.defaultOption?.fullPricePhase?.price.formatted;
+  return full ?? pkg.product.priceString;
+}
+
+/**
  * Google Play only: the ids of the options Play returned for this account,
  * e.g. ["monthly", "monthly:free-trial-7d"]. An offer missing from the list
  * means Play is not offering it to this Google account (already used, or the
@@ -274,7 +340,9 @@ export async function loadNativePlans(): Promise<{
     }
     plans[plan] = {
       plan,
-      priceString: pkg.product.priceString,
+      priceString: regularPriceString(pkg),
+      firstYear:
+        plan === "annual" ? await annualFirstYear(pkg, platform === "android" ? "android" : "ios") : null,
       introPriceString: pkg.product.introPrice?.priceString ?? null,
       trial: describeTrial(pkg),
       storeOptions: storeOptionIds(pkg),

@@ -35,6 +35,8 @@ import { savePaywallResume } from "@/lib/paywall-client";
 import type { PaywallTrigger } from "@/lib/paywall-triggers";
 import { getPushPermission, requestPushAndRegister, resolvePushSupport } from "@/lib/push";
 import { TRIAL_DAYS, WEB_PRICES, trialPrimer } from "@/lib/trial";
+import { saleCopy } from "@/lib/sale";
+import { useSale } from "@/lib/sale-client";
 import { purchasePro, restorePro, type PurchasePlan } from "@/lib/native/purchases";
 import { useStorePrices } from "@/lib/native/store-prices";
 
@@ -91,6 +93,7 @@ export function OneScreenPaywall({
   const clerk = useClerk();
   const router = useRouter();
   const prices = useStorePrices();
+  const sale = useSale();
   const [plan, setPlan] = useState<PurchasePlan>(initialPlan);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -114,6 +117,8 @@ export function OneScreenPaywall({
   if (!amounts) return null;
 
   const trial = plan === "monthly" && trialOffered;
+  // The first-year price they would really be charged, promoted or not.
+  const firstYear = sale.annual;
 
   const cards: { key: PurchasePlan; name: string; line: string; tag?: string }[] = [
     {
@@ -126,8 +131,10 @@ export function OneScreenPaywall({
     {
       key: "annual",
       name: "Annual",
-      line: `${amounts.annual}/year, billed today`,
-      tag: "Half the monthly rate",
+      line: firstYear ? saleCopy.terms(firstYear) : `${amounts.annual}/year, billed today`,
+      // "Half the monthly rate" describes the regular price, so it steps
+      // aside whenever a first-year price is on the card.
+      tag: firstYear ? (sale.promo ? saleCopy.tag : undefined) : "Half the monthly rate",
     },
     {
       key: "lifetime",
@@ -141,13 +148,17 @@ export function OneScreenPaywall({
     : plan === "monthly"
       ? `Start Pro for ${amounts.monthly}/month`
       : plan === "annual"
-        ? `Start Pro for ${amounts.annual}/year`
+        ? firstYear
+          ? saleCopy.cta(firstYear)
+          : `Start Pro for ${amounts.annual}/year`
         : `Get Lifetime for ${amounts.lifetime}`;
   const ctaSub = trial
     ? `Then ${amounts.monthly}/month. Cancel anytime.`
     : plan === "lifetime"
       ? "One payment. Yours for good."
-      : "Billed today. Cancel anytime.";
+      : plan === "annual" && firstYear
+        ? saleCopy.underCta(firstYear)
+        : "Billed today. Cancel anytime.";
 
   const billedVia = native ? `through ${store}` : "to your card";
   const cancelWhere = native ? `in ${store} or your Account settings` : "in your Account settings";
@@ -156,7 +167,9 @@ export function OneScreenPaywall({
     : plan === "monthly"
       ? `to ${amounts.monthly}/month billed automatically ${billedVia} until you cancel. Cancel anytime ${cancelWhere}.`
       : plan === "annual"
-        ? `to ${amounts.annual}/year billed automatically ${billedVia} until you cancel. Cancel anytime ${cancelWhere}.`
+        ? firstYear
+          ? `to ${firstYear.first} billed today for your first year, then ${firstYear.regular}/year billed automatically ${billedVia} until you cancel. Cancel anytime ${cancelWhere}.`
+          : `to ${amounts.annual}/year billed automatically ${billedVia} until you cancel. Cancel anytime ${cancelWhere}.`
         : `to one payment of ${amounts.lifetime}. Nothing renews.`;
   const termsHref =
     native && !android ? "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" : "/legal/terms";
@@ -208,6 +221,9 @@ export function OneScreenPaywall({
       surface: "one_screen",
       plan,
       rail: !native ? "stripe" : platform === "android" ? "play_store" : "app_store",
+      trigger,
+      sale_id: sale.saleId,
+      first_year_price: plan === "annual" && firstYear !== null,
     });
     setBusy(true);
     try {
@@ -360,6 +376,10 @@ export function OneScreenPaywall({
                 );
               })}
             </div>
+
+            {trial && sale.promo && sale.iphone && (
+              <p className="mb-4 text-sm text-ink leading-snug">{saleCopy.trialNote}</p>
+            )}
 
             {trial && (
               <ol className="flex flex-col gap-3 p-4 bg-paper">

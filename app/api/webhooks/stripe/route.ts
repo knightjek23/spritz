@@ -68,6 +68,31 @@ function trialEndsAt(sub: Stripe.Subscription): string | null {
     : null;
 }
 
+/**
+ * Does this customer have another subscription that still grants Pro? Asked
+ * before every downgrade: an old monthly plan can end (or fail its payment)
+ * after the same person has bought annual. A Stripe error here throws, the
+ * webhook answers 500, and Stripe sends the event again.
+ */
+async function hasOtherActiveSubscription(customerId: string, exceptId: string): Promise<boolean> {
+  const { data } = await stripe.subscriptions.list({ customer: customerId, status: "all", limit: 100 });
+  return data.some((s) => s.id !== exceptId && (s.status === "active" || s.status === "trialing"));
+}
+
+/** Apply one subscription's state, without letting it cancel out another. */
+async function applySubscription(sub: Stripe.Subscription, ended = false) {
+  const customerId = sub.customer as string;
+  const isActive = !ended && (sub.status === "active" || sub.status === "trialing");
+  if (!isActive && (await hasOtherActiveSubscription(customerId, sub.id))) return;
+  await setPlanByCustomer(customerId, isActive ? "pro" : "free");
+  // `trialing` with cancel_at_period_end means the user already cancelled:
+  // keep Pro until the period ends, but stop the reminders.
+  await setTrialWindowByCustomer(
+    customerId,
+    !isActive || sub.cancel_at_period_end ? null : trialEndsAt(sub),
+  );
+}
+
 async function setPlanByCustomer(customerId: string, plan: Plan) {
   const supabase = createAdminClient();
 
@@ -176,28 +201,16 @@ export async function POST(req: Request) {
         break;
       }
       const sub = await stripe.subscriptions.retrieve(session.subscription);
-      const isActive = sub.status === "active" || sub.status === "trialing";
-      await setPlanByCustomer(sub.customer as string, isActive ? "pro" : "free");
-      await setTrialWindowByCustomer(sub.customer as string, trialEndsAt(sub));
+      await applySubscription(sub);
       break;
     }
     case "customer.subscription.created":
     case "customer.subscription.updated": {
-      const sub = event.data.object as Stripe.Subscription;
-      const isActive = sub.status === "active" || sub.status === "trialing";
-      await setPlanByCustomer(sub.customer as string, isActive ? "pro" : "free");
-      // `trialing` with cancel_at_period_end means the user already cancelled:
-      // keep Pro until the period ends, but stop the reminders.
-      await setTrialWindowByCustomer(
-        sub.customer as string,
-        sub.cancel_at_period_end ? null : trialEndsAt(sub),
-      );
+      await applySubscription(event.data.object as Stripe.Subscription);
       break;
     }
     case "customer.subscription.deleted": {
-      const sub = event.data.object as Stripe.Subscription;
-      await setPlanByCustomer(sub.customer as string, "free");
-      await setTrialWindowByCustomer(sub.customer as string, null);
+      await applySubscription(event.data.object as Stripe.Subscription, true);
       break;
     }
     default:

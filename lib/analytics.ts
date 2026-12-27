@@ -63,7 +63,11 @@ export type AnalyticsEvent =
   // gender_answered { where: "welcome" | "sheet" | "account", answer: "male" | "female" | "other" | "prefer_not_to_say" | "closed" }
   //   also sets (or clears) the person property `gender`.
   | "gender_prompt_shown"
-  | "gender_answered";
+  | "gender_answered"
+  // New Year sale home banner. Props: { sale_id }.
+  | "sale_banner_shown"
+  | "sale_banner_tapped"
+  | "sale_banner_dismissed";
 
 export function track(event: AnalyticsEvent, props: Record<string, unknown> = {}) {
   ph()?.capture(event, props);

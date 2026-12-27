@@ -1,0 +1,101 @@
+"use client";
+
+// Home banner for the New Year price. Shows only when this person would
+// really be charged it and isn't Pro. Dismissing hides it; it returns once
+// for the last two days (lib/sale.ts), then stays gone.
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useUser } from "@clerk/nextjs";
+import { rememberPaywallTrigger, track } from "@/lib/analytics";
+import { SALE, bannerDue, saleCopy } from "@/lib/sale";
+import { useSale } from "@/lib/sale-client";
+
+const KEY = `spritz:sale:${SALE.id}:dismissed`;
+
+function dismissedAt(): number | null {
+  try {
+    const n = Number(localStorage.getItem(KEY));
+    return n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+export function SaleBanner() {
+  const { user } = useUser();
+  const { annual, promo } = useSale();
+  const [show, setShow] = useState(false);
+  const seen = useRef(false);
+  const userId = user?.id ?? null;
+
+  useEffect(() => {
+    setShow(false);
+    if (!promo || !userId || !bannerDue(dismissedAt())) return;
+    let live = true;
+    // Clerk's plan label is missing on comped accounts, so ask the server
+    // (Supabase, the source of truth) before pitching anyone.
+    fetch("/api/trial")
+      .then((r) => (r.ok ? r.json() : { pro: true }))
+      .then((j: { pro?: boolean }) => {
+        if (!live || j.pro) return;
+        setShow(true);
+        if (!seen.current) {
+          seen.current = true;
+          track("sale_banner_shown", { sale_id: SALE.id });
+        }
+      })
+      .catch(() => {
+        /* offline: no banner */
+      });
+    return () => {
+      live = false;
+    };
+  }, [promo, userId]);
+
+  if (!show || !promo || !annual) return null;
+
+  function dismiss() {
+    track("sale_banner_dismissed", { sale_id: SALE.id });
+    try {
+      localStorage.setItem(KEY, String(Date.now()));
+    } catch {
+      /* storage blocked: hidden until the next load */
+    }
+    setShow(false);
+  }
+
+  return (
+    <section aria-label={saleCopy.tag} className="relative mb-6 bg-brass/25 p-4 pr-12">
+      <h2 className="font-display text-xl leading-tight mb-1">New Year price on Pro.</h2>
+      <p className="text-sm text-ink leading-relaxed">{saleCopy.banner(annual)}</p>
+      <Link
+        href="/pricing?plan=annual"
+        onClick={() => {
+          track("sale_banner_tapped", { sale_id: SALE.id });
+          rememberPaywallTrigger("sale_banner");
+        }}
+        className="inline-flex items-center min-h-[44px] -mb-2 text-sm font-medium text-emerald underline underline-offset-4"
+      >
+        See Pro
+      </Link>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Dismiss"
+        className="absolute top-0 right-0 w-11 h-11 flex items-center justify-center text-ink/60 hover:text-ink transition"
+      >
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
+          <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        </svg>
+      </button>
+    </section>
+  );
+}
+
+/** One line for the free plan card on /account. */
+export function SaleAccountLine() {
+  const { annual, promo } = useSale();
+  if (!promo || !annual) return null;
+  return <p className="mb-4 text-sm text-ink leading-relaxed">{saleCopy.account(annual)}</p>;
+}

@@ -9,6 +9,8 @@ import type Stripe from "stripe";
 import { stripe, STRIPE_PRICES } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ensureAppUser } from "@/lib/users";
+import { SALE } from "@/lib/sale";
+import { webSale } from "@/lib/sale-server";
 
 export const runtime = "nodejs";
 // Force dynamic rendering — this route depends on env vars (Stripe key,
@@ -18,6 +20,16 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const Body = z.object({ plan: z.enum(["monthly", "annual", "lifetime"]) });
+
+/**
+ * On the last day, a checkout page left open must not honour the sale price
+ * the next day. Stripe's default is 24 hours and its minimum is 30 minutes.
+ */
+function saleSessionExpiry(now = Date.now()): { expires_at?: number } {
+  const end = Date.parse(SALE.endsAt);
+  if (end - now >= 24 * 60 * 60 * 1000) return {};
+  return { expires_at: Math.floor(Math.max(end, now + 31 * 60 * 1000) / 1000) };
+}
 
 export async function POST(req: Request) {
   try {
@@ -37,6 +49,20 @@ export async function POST(req: Request) {
   const appUser = await ensureAppUser(userId);
   if (!appUser) {
     return NextResponse.json({ error: "user_provision_failed" }, { status: 500 });
+  }
+
+  // New Year sale (lib/sale.ts): a lower first year on Annual, decided by the
+  // same function that told the page what to show.
+  const sale =
+    parsed.data.plan === "annual"
+      ? webSale(req.headers, {
+          email: clerkUser?.primaryEmailAddress?.emailAddress ?? email,
+          pro: appUser.plan === "pro",
+        })
+      : null;
+  // During the sale, never sell a second plan to someone who already has Pro.
+  if (parsed.data.plan === "annual" && SALE.web && appUser.plan === "pro") {
+    return NextResponse.json({ error: "already_pro" }, { status: 409 });
   }
 
   // Look up or create Stripe customer
@@ -121,9 +147,20 @@ export async function POST(req: Request) {
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: successUrl,
       cancel_url: cancelUrl,
-      allow_promotion_codes: true,
+      // Stripe refuses a session that has both a discount and the promo-code box.
+      ...(sale
+        ? {
+            discounts: [{ coupon: sale.coupon }],
+            custom_text: {
+              submit: {
+                message: `${sale.offer.first} for your first year, then ${sale.offer.regular} a year, charged automatically until you cancel. Cancel anytime from your Spritz account page.`,
+              },
+            },
+            ...saleSessionExpiry(),
+          }
+        : { allow_promotion_codes: true }),
       subscription_data: {
-        metadata: { clerk_user_id: userId },
+        metadata: { clerk_user_id: userId, ...(sale ? { sale_id: SALE.id } : {}) },
         ...(plan === "monthly" ? { trial_period_days: 7 } : {}),
       },
     });
