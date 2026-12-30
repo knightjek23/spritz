@@ -77,6 +77,8 @@ export const saleCopy = {
     `Or get Annual for ${o.first} your first year, then ${o.regular}/year. Until ${SALE.endsLabel}.`,
   banner: (o: AnnualOffer) =>
     `${o.first} for your first year, then ${o.regular}/year. Ends ${SALE.endsLabelLong}.`,
+  /** Home banner button. The renewal price sits right above it in `banner`. */
+  bannerCta: (o: AnnualOffer) => `Get your first year for ${o.first}`,
   account: (o: AnnualOffer) =>
     `New Year price until ${SALE.endsLabel}: ${o.first} for your first year, then ${o.regular}/year.`,
   /** iPhone only: Apple gives one intro offer per person across both plans. */

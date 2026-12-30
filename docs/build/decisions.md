@@ -631,3 +631,4 @@ Every Tier 1 and Tier 2 decision, with the options considered, the choice, who m
 - **Cause:** the bar's account corner was decided on the server inside the root layout, which is not redrawn when moving between pages.
 - **Fix:** `components/nav-account.tsx` reads the session in the browser, and any sign-in, sign-out or account switch refreshes the current page and the next one (`useFreshAfterSignIn` in `components/bottom-nav.tsx`).
 - **Sale:** the Home banner also shows to signed-in people with no bottles. Tester accounts see it as a preview even when their store account can't have the offer, with the reason. `store_prices_loaded.annual_offer_state` says eligible / not_eligible / none.
+- **Banner button (2026-12-29):** 27 people saw the banner and none tapped its small "See Pro" link, so it is now a full-width "Get your first year for $19.99" button. Banner events carry `style: "button"` from here on.

@@ -12,6 +12,9 @@ import { SALE, bannerDue, saleCopy } from "@/lib/sale";
 import { useSale } from "@/lib/sale-client";
 
 const KEY = `spritz:sale:${SALE.id}:dismissed`;
+/** On the banner events: "button" since Dec 29, 2026. Earlier ones have no style
+ *  (a small "See Pro" link: 27 people saw it, none tapped). */
+const STYLE = "button";
 
 function dismissedAt(): number | null {
   try {
@@ -56,7 +59,7 @@ export function SaleBanner() {
         setShow(true);
         if (!seen.current) {
           seen.current = true;
-          track("sale_banner_shown", { sale_id: SALE.id });
+          track("sale_banner_shown", { sale_id: SALE.id, style: STYLE });
         }
       })
       .catch(() => {
@@ -73,7 +76,7 @@ export function SaleBanner() {
   if (!show || !promo || !shown) return null;
 
   function dismiss() {
-    track("sale_banner_dismissed", { sale_id: SALE.id });
+    track("sale_banner_dismissed", { sale_id: SALE.id, style: STYLE });
     try {
       localStorage.setItem(KEY, String(Date.now()));
     } catch {
@@ -83,19 +86,19 @@ export function SaleBanner() {
   }
 
   return (
-    <section aria-label={saleCopy.tag} className="relative w-full text-left mb-6 bg-brass/25 p-4 pr-12">
-      <h2 className="font-display text-xl leading-tight mb-1">New Year price on Pro.</h2>
+    <section aria-label={saleCopy.tag} className="relative w-full text-left mb-6 bg-brass/25 p-4">
+      <h2 className="font-display text-xl leading-tight mb-1 pr-8">New Year price on Pro.</h2>
       <p className="text-sm text-ink leading-relaxed">{saleCopy.banner(shown)}</p>
       {testerNote && <p className="mt-2 text-xs text-slate leading-relaxed">{testerNote}</p>}
       <Link
         href="/pricing?plan=annual"
         onClick={() => {
-          track("sale_banner_tapped", { sale_id: SALE.id });
+          track("sale_banner_tapped", { sale_id: SALE.id, style: STYLE });
           rememberPaywallTrigger("sale_banner");
         }}
-        className="inline-flex items-center min-h-[44px] -mb-2 text-sm font-medium text-emerald underline underline-offset-4"
+        className="mt-4 flex w-full items-center justify-center min-h-12 px-4 py-2 bg-emerald text-cream text-center text-base font-medium hover:bg-emerald/90 transition"
       >
-        See Pro
+        {saleCopy.bannerCta(shown)}
       </Link>
       <button
         type="button"
