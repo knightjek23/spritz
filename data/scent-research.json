@@ -36,7 +36,7 @@
     {
       "name": "Zafferano",
       "house": "Acqua di Parma",
-      "fragrance_id": "4a6e8f68-433b-423a-8a84-599a4a0c0fcd",
+      "fragrance_id": null,
       "lists": [
         "seasonal-winter"
       ],
@@ -1292,7 +1292,7 @@
     {
       "name": "Orphéon",
       "house": "Diptyque",
-      "fragrance_id": "8bc601e6-8a8b-45a2-a7fe-dba5a3bc8daa",
+      "fragrance_id": null,
       "lists": [
         "women"
       ],
@@ -1322,7 +1322,7 @@
     {
       "name": "Dolce & Gabbana Pour Homme",
       "house": "Dolce & Gabbana",
-      "fragrance_id": "ecc73e38-4106-4951-94f0-a9072bd64e1c",
+      "fragrance_id": "6d03ffff-2f62-4840-ab69-02f5650f5ad8",
       "lists": [
         "men",
         "seasonal-fall"
@@ -1338,7 +1338,7 @@
     {
       "name": "K Eau de Parfum Intense",
       "house": "Dolce & Gabbana",
-      "fragrance_id": "538a1c8b-9ef0-42b1-8269-eeb38d6c6ac3",
+      "fragrance_id": null,
       "lists": [
         "men",
         "seasonal-winter"
@@ -1406,7 +1406,7 @@
     {
       "name": "Velvet Desert Oud",
       "house": "Dolce & Gabbana",
-      "fragrance_id": "4b56c4ef-b380-4e70-aedf-6208bccfbdba",
+      "fragrance_id": null,
       "lists": [
         "women"
       ],
@@ -1421,7 +1421,7 @@
     {
       "name": "Your Devotion Eau de Parfum Intense",
       "house": "Dolce & Gabbana",
-      "fragrance_id": "745b5595-5092-4528-bd08-a9cead3f6d38",
+      "fragrance_id": "13335fce-be2d-44c0-ab92-9ab489394807",
       "lists": [
         "women"
       ],
@@ -1779,7 +1779,7 @@
     {
       "name": "L'Interdit Parfum",
       "house": "Givenchy",
-      "fragrance_id": "704d02dd-4fc3-4e82-a697-e5daacbd636c",
+      "fragrance_id": "5c401e00-ed69-4b06-b9f1-1f5473ea63b0",
       "lists": [
         "seasonal-winter"
       ],
@@ -1861,7 +1861,7 @@
     {
       "name": "Guilty Pour Homme",
       "house": "Gucci",
-      "fragrance_id": "2905bbb5-397e-475b-a80a-4b12b8faee40",
+      "fragrance_id": null,
       "lists": [
         "men",
         "seasonal-winter"
@@ -1908,7 +1908,7 @@
     {
       "name": "The Voice of the Snake",
       "house": "Gucci",
-      "fragrance_id": "823980f2-cf27-487f-bf47-a3081a174a1f",
+      "fragrance_id": null,
       "lists": [
         "seasonal-fall"
       ],
@@ -2283,7 +2283,7 @@
     {
       "name": "Ginger Biscuit",
       "house": "Jo Malone London",
-      "fragrance_id": "f92d4f0f-5203-4a4b-93c3-1798a9c0a0fb",
+      "fragrance_id": null,
       "lists": [
         "seasonal-winter"
       ],
@@ -2649,7 +2649,7 @@
     {
       "name": "Sun Song",
       "house": "Louis Vuitton",
-      "fragrance_id": "ca855500-c0d0-40b3-95e9-d35d98a587cc",
+      "fragrance_id": null,
       "lists": [
         "men"
       ],
@@ -2861,7 +2861,7 @@
     {
       "name": "Oudmazing",
       "house": "Montale",
-      "fragrance_id": "2fc9e8c4-34e5-4dca-b302-69b346bc7cf8",
+      "fragrance_id": null,
       "lists": [
         "men"
       ],
@@ -3098,7 +3098,7 @@
     {
       "name": "Fortuitous Finley",
       "house": "Penhaligon's",
-      "fragrance_id": "8aa7c4de-98b7-4785-85f6-7f8205c22d3f",
+      "fragrance_id": null,
       "lists": [
         "men"
       ],
@@ -3555,7 +3555,7 @@
     {
       "name": "Figue Érotique",
       "house": "Tom Ford",
-      "fragrance_id": "ee34c26b-e504-4183-b549-d5aff89398cf",
+      "fragrance_id": null,
       "lists": [
         "women"
       ],
@@ -3639,7 +3639,7 @@
     {
       "name": "Oud Voyager",
       "house": "Tom Ford",
-      "fragrance_id": "8a0c9884-ab4e-48c6-929c-068aa44baebd",
+      "fragrance_id": null,
       "lists": [
         "men"
       ],
@@ -3669,7 +3669,7 @@
     {
       "name": "Rose Exposed",
       "house": "Tom Ford",
-      "fragrance_id": "069c9bd2-ae0d-4eaa-8f20-704aa6a98f51",
+      "fragrance_id": null,
       "lists": [
         "seasonal-winter"
       ],
